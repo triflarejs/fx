@@ -3,8 +3,7 @@ title: Lint rules
 description: Every lint rule ID, what it reports, and the preset that includes it.
 ---
 
-Rules are grouped into presets. The default preset is `recommended`. You can
-change the preset and override individual rules in `fx.yaml`:
+Rules are grouped into presets. The default preset is `recommended`. You can change the preset and override individual rules in `fx.yaml`:
 
 ```yaml
 fx:
@@ -15,8 +14,7 @@ fx:
       FX208: error
 ```
 
-See [Linting](/tools/linting) for configuration, auto-fix, and suppression
-syntax.
+See [Linting](/tools/linting) for configuration, auto-fix, and suppression syntax.
 
 ## Presets
 
@@ -27,8 +25,7 @@ syntax.
 | `strict`      | Everything in `recommended`, plus `FX207`, `FX208`, `FX209`, `FX403`, `FX901`, `FX902`, `FX908`                                                                                                                           |
 | `all`         | Every rule that is not always-on.                                                                                                                                                                                         |
 
-`FX000` and `FX001` are always on as errors. `FX002` reports unused
-suppressions when strict analysis is enabled.
+`FX000` and `FX001` are always on as errors. `FX002` reports unused suppressions when strict analysis is enabled.
 
 ## Always-on rules
 
@@ -104,13 +101,11 @@ fx:
       FX703: warn
 ```
 
-Sometimes a finding is intentional. Use a suppression comment near the code
-instead of turning the rule off for the whole project:
+Sometimes a finding is intentional. Use a suppression comment near the code instead of turning the rule off for the whole project:
 
 ```tfx
 // fx-lint-disable-next-line FX208
 let debugValue = 1;
 ```
 
-If a rule isn't in your preset and you want it, set its level to `warn` or
-`error` in `rules`.
+If a rule isn't in your preset and you want it, set its level to `warn` or `error` in `rules`.

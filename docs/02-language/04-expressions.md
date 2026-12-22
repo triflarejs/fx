@@ -3,8 +3,7 @@ title: Expressions and operators
 description: Numbers, text, true/false, operators, colors, and the operator blocks.
 ---
 
-An expression is anything that produces a value: a number, some text, a
-variable, a calculation, or a call to a block that returns a value.
+An expression is anything that produces a value: a number, some text, a variable, a calculation, or a call to a block that returns a value.
 
 ## Values
 
@@ -20,13 +19,9 @@ score
 motion.xPosition()
 ```
 
-- **Numbers:** whole numbers and decimals, including scientific notation such as
-  `1e3`.
-- **Text:** single or double quotes. Escape sequences such as `\n` (new line),
-  `\t` (tab), and `\"` (double quote) work inside text.
-- **Booleans:** `true` and `false`. In PenguinMod, booleans become the text
-  `"true"` and `"false"` when used as text, which is what the editor's blocks
-  expect.
+- **Numbers:** whole numbers and decimals, including scientific notation such as `1e3`.
+- **Text:** single or double quotes. Escape sequences such as `\n` (new line), `\t` (tab), and `\"` (double quote) work inside text.
+- **Booleans:** `true` and `false`. In PenguinMod, booleans become the text `"true"` and `"false"` when used as text, which is what the editor's blocks expect.
 - **`null`:** only inside JSON values. See [JSON](/language/json).
 
 ## Operators
@@ -59,16 +54,11 @@ Use parentheses when the order might surprise a reader.
 looks.say(operators.join("Score: ", score));
 ```
 
-`operators.join` accepts more than two values as a shortcut. Extra values are
-joined from left to right, so `operators.join("a", "b", "c")` gives `"abc"`.
-The math operators `operators.add`, `operators.subtract`, `operators.multiply`,
-`operators.divide`, `operators.mod`, `operators.and`, and `operators.or` also
-accept extra values.
+`operators.join` accepts more than two values as a shortcut. Extra values are joined from left to right, so `operators.join("a", "b", "c")` gives `"abc"`. The math operators `operators.add`, `operators.subtract`, `operators.multiply`, `operators.divide`, `operators.mod`, `operators.and`, and `operators.or` also accept extra values.
 
 ## Conditions
 
-A condition is an expression that is treated as true or false. Comparisons
-produce a boolean:
+A condition is an expression that is treated as true or false. Comparisons produce a boolean:
 
 ```tfx
 if (score >= 10 and not gameOver) {
@@ -80,9 +70,7 @@ if (lives == 0 or sensing.touching("Lava")) {
 }
 ```
 
-Parentheses around an `if` or `while` condition are optional, but they make the
-code easier to read. In PenguinMod, an empty string and the number zero count as
-false in a condition; most other values count as true.
+Parentheses around an `if` or `while` condition are optional, but they make the code easier to read. In PenguinMod, an empty string and the number zero count as false in a condition; most other values count as true.
 
 ## Operator blocks
 

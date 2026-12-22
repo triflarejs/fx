@@ -6,6 +6,7 @@ import { FX_VERSION } from '../generated/product.ts';
 import { LauncherError, notInstalled } from './errors.ts';
 import type { ExitCode } from './errors.ts';
 import { handoffToVersion, runCliInProcess, spawnLauncherCommand } from './handoff.ts';
+import type { ForwardedStreams } from './handoff.ts';
 import {
   cleanupOldBinaries,
   ensureBinLauncher,
@@ -46,6 +47,13 @@ function isInteractive(env: NodeJS.ProcessEnv, argv: readonly string[]): boolean
   const noPrompt = env['FX_NO_PROMPT'];
   if (noPrompt !== undefined && noPrompt !== '' && noPrompt !== '0' && noPrompt !== 'false') return false;
   return true;
+}
+
+function cliStreams(ctx: LauncherContext): ForwardedStreams {
+  return {
+    ...(ctx.stdout === undefined ? {} : { stdout: ctx.stdout }),
+    ...(ctx.stderr === undefined ? {} : { stderr: ctx.stderr }),
+  };
 }
 
 function available(home: string, version: string): boolean {
@@ -208,7 +216,7 @@ async function dispatchInsideStore(
   const { parseSelector } = await import('./selector.ts');
   const parsed = parseSelector(argv);
   process.env['FX_CURRENT_VERSION'] = storeVersion;
-  return runCliInProcess(parsed.argv);
+  return runCliInProcess(parsed.argv, cliStreams(ctx));
 }
 
 export async function main(
@@ -228,7 +236,7 @@ export async function main(
     return 0;
   }
   if (env['FX_LAUNCHED'] === '1') {
-    return runCliInProcess(argv);
+    return runCliInProcess(argv, cliStreams(ctx));
   }
 
   const versionsDir = path.resolve(storePaths(home).versionsDir);
@@ -265,7 +273,7 @@ export async function main(
       return 0;
     }
     if (first === '--help' || first === '-h') {
-      return runCliInProcess(argv);
+      return runCliInProcess(argv, cliStreams(ctx));
     }
 
     const { parseSelector } = await import('./selector.ts');
@@ -273,11 +281,11 @@ export async function main(
     const selected = await selectVersion(home, env, cwd, parsed.selector, parsed.argv, ctx.stdout, ctx.stderr);
     process.env['FX_CURRENT_VERSION'] = selected.version;
     if (selected.version === FX_VERSION) {
-      return runCliInProcess(parsed.argv);
+      return runCliInProcess(parsed.argv, cliStreams(ctx));
     }
     const recordBinary = versionBinaryPath(home, selected.version);
     const binary = isInstalled(home, selected.version) ? recordBinary : versionBinaryPath(home, selected.version);
-    return (await handoffToVersion(selected.version, binary, parsed.argv, env)) as ExitCode;
+    return (await handoffToVersion(selected.version, binary, parsed.argv, env, cliStreams(ctx))) as ExitCode;
   } catch (error) {
     const { createLauncherReporter } = await import('./report.ts');
     const reporter = createLauncherReporter({

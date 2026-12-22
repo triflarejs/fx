@@ -3,10 +3,7 @@ title: Running a project headlessly
 description: Use fx run and run files for scripted, text-based project runs with print, warnings, and assertions.
 ---
 
-Tests check small behaviors. `fx run` is for a scripted run of your project:
-you write a `main` function that drives the project and prints progress or
-results to the terminal. The run build includes your normal project files, so
-`main` can send broadcasts that start sprite scripts and read the results.
+Tests check small behaviors. `fx run` is for a scripted run of your project: you write a `main` function that drives the project and prints progress or results to the terminal. The run build includes your normal project files, so `main` can send broadcasts that start sprite scripts and read the results.
 
 ## Write a run file
 
@@ -39,18 +36,12 @@ You should see a short summary with the printed lines, warnings, and exit code.
 ## How run files work
 
 - Run files match `run/**/*.run.tfx` by default.
-- The run build combines your normal project files with the run files. Sprites,
-  the stage, and scripts from your project are available. Run files themselves
-  only declare shared variables, lists, helper functions, and the entry point.
+- The run build combines your normal project files with the run files. Sprites, the stage, and scripts from your project are available. Run files themselves only declare shared variables, lists, helper functions, and the entry point.
 - A run can span several files, including helper-only files.
-- Exactly one `function main()` across all run files is required. It takes no
-  parameters and is the entry point.
-- Run files can't declare sprites, the stage, tests, or event hats, and can't
-  have top-level statements.
+- Exactly one `function main()` across all run files is required. It takes no parameters and is the entry point.
+- Run files can't declare sprites, the stage, tests, or event hats, and can't have top-level statements.
 - Run files are not included in a normal `fx build` output.
-- `main()` runs on the stage, so it can call stage helpers and catalog blocks.
-  Use `events.broadcast(...)` or `events.broadcastAndWait(...)` to start scripts
-  in your sprites and stage.
+- `main()` runs on the stage, so it can call stage helpers and catalog blocks. Use `events.broadcast(...)` or `events.broadcastAndWait(...)` to start scripts in your sprites and stage.
 
 You can also pass specific files:
 
@@ -60,8 +51,7 @@ fx run run/main.run.tfx
 
 ## Run commands
 
-`run.*` blocks are built-in tools for run files. In a normal project build they
-do nothing, so you can put them in helper code safely.
+`run.*` blocks are built-in tools for run files. In a normal project build they do nothing, so you can put them in helper code safely.
 
 | Block                            | What it does                                                                              |
 | -------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -72,9 +62,7 @@ do nothing, so you can put them in helper code safely.
 | `run.prompt(text)`               | Prints a prompt and reads a line of input. Returns the text.                              |
 | `run.stop()`                     | Asks the run to stop.                                                                     |
 
-> **Note:** `run.stop()` stops the run, but other statements that are already
-> in the same step can still run after it. Use `return;` inside `main()` when
-> you want to leave immediately and skip the rest of the function.
+> **Note:** `run.stop()` stops the run, but other statements that are already in the same step can still run after it. Use `return;` inside `main()` when you want to leave immediately and skip the rest of the function.
 
 ```tfx
 let name = "";
@@ -89,15 +77,13 @@ function main() {
 }
 ```
 
-`run.prompt` reads input from the terminal when one is attached. In scripts,
-Docker, and CI, you can pipe answers into standard input instead:
+`run.prompt` reads input from the terminal when one is attached. In scripts, Docker, and CI, you can pipe answers into standard input instead:
 
 ```bash
 printf 'Alice\n' | fx run
 ```
 
-Each call reads one line. At the end of the input, `run.prompt` returns an empty
-string. If the run does not need input, do not call `run.prompt`.
+Each call reads one line. At the end of the input, `run.prompt` returns an empty string. If the run does not need input, do not call `run.prompt`.
 
 ## Options
 
@@ -132,11 +118,9 @@ Command-line flags override these settings.
 ## Print, warn, error, and assert
 
 - Use **`run.print`** for normal output.
-- Use **`run.warn`** for something suspicious that does not stop the run. Warnings
-  are counted in the summary.
+- Use **`run.warn`** for something suspicious that does not stop the run. Warnings are counted in the summary.
 - Use **`run.error`** when a problem should make the run fail.
-- Use **`run.assert`** when a condition must be true. Pass a message that tells
-  the reader what went wrong.
+- Use **`run.assert`** when a condition must be true. Pass a message that tells the reader what went wrong.
 
 ```tfx
 let health = 100;
@@ -158,10 +142,6 @@ function main() {
 
 ## Advanced host endpoints
 
-The catalog also has advanced blocks named under `http`, `net`, `fs`, and
-`host.call` for programs embedded in a trusted host application. The `fx run`
-CLI does not provide an endpoint broker for them, so calls to those blocks are
-reported as unsupported. Normal projects and CLI runs should use ordinary
-blocks instead.
+The catalog also has advanced blocks named under `http`, `net`, `fs`, and `host.call` for programs embedded in a trusted host application. The `fx run` CLI does not provide an endpoint broker for them, so calls to those blocks are reported as unsupported. Normal projects and CLI runs should use ordinary blocks instead.
 
 Next, preview your project in the real editor with [Previewing](/tools/previewing).

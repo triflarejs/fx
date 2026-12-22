@@ -3,9 +3,7 @@ title: JSON values
 description: 'Store structured data with the JSON feature: objects, arrays, nested fields, and json.* blocks.'
 ---
 
-Plain variables hold one value, and lists hold a flat sequence. When you need
-structured data, such as a player profile or an inventory with names and
-counts, turn on the JSON feature.
+Plain variables hold one value, and lists hold a flat sequence. When you need structured data, such as a player profile or an inventory with names and counts, turn on the JSON feature.
 
 ## Turn on the JSON feature
 
@@ -13,8 +11,7 @@ counts, turn on the JSON feature.
 fx feature enable json
 ```
 
-This writes the `json` feature file into `extensions/` and adds it to your
-config:
+This writes the `json` feature file into `extensions/` and adds it to your config:
 
 ```yaml
 fx:
@@ -22,13 +19,9 @@ fx:
     json: './extensions/fx-json.js'
 ```
 
-Keep the generated extension file in your project so builds and tests keep
-working. See [Features](/extensions/features) for `fx feature update` and other
-feature commands.
+Keep the generated extension file in your project so builds and tests keep working. See [Features](/extensions/features) for `fx feature update` and other feature commands.
 
-The JSON feature requires the vendored extension file to be present. If you
-enable the feature with `fx.features.json: true` before the file exists, run
-`fx feature update json` to write it.
+The JSON feature requires the vendored extension file to be present. If you enable the feature with `fx.features.json: true` before the file exists, run `fx feature update json` to write it.
 
 ## JSON values
 
@@ -47,16 +40,13 @@ let profile = {
 };
 ```
 
-- Objects use `{ key: value, ... }`. Keys can be bare names like `name` or
-  strings like `"high score"`.
+- Objects use `{ key: value, ... }`. Keys can be bare names like `name` or strings like `"high score"`.
 - Arrays use `[value, value, ...]`.
 - Values can be numbers, text, `true`, `false`, objects, arrays, or `null`.
 - Trailing commas are allowed: `{ a: 1, }` and `[1, 2,]` are fine.
-- `null` is only valid inside a JSON value, not as a standalone expression in a
-  normal block.
+- `null` is only valid inside a JSON value, not as a standalone expression in a normal block.
 
-A JSON value lives inside a regular PenguinMod variable. The variable stores
-the value as JSON text, and dot or bracket access reads fields from it.
+A JSON value lives inside a regular PenguinMod variable. The variable stores the value as JSON text, and dot or bracket access reads fields from it.
 
 Variable initializers must be constant: a literal JSON value with plain values.
 
@@ -64,8 +54,7 @@ Variable initializers must be constant: a literal JSON value with plain values.
 let settings = { volume: 80, music: true };
 ```
 
-To build a value from variables, declare an empty value or plain starting value
-first and fill it in a script:
+To build a value from variables, declare an empty value or plain starting value first and fill it in a script:
 
 ```tfx
 let profile = {};
@@ -77,8 +66,7 @@ when greenFlag {
 
 ## Reading fields
 
-Use a dot for a named field, and square brackets for an array position or a
-field name with spaces:
+Use a dot for a named field, and square brackets for an array position or a field name with spaces:
 
 ```tfx
 when greenFlag {
@@ -90,8 +78,7 @@ when greenFlag {
 ```
 
 - Array positions start at **1**, just like PenguinMod lists.
-- Bracket access needs a string or number literal inside the brackets, such as
-  `profile["high score"]` or `profile.tags[2]`.
+- Bracket access needs a string or number literal inside the brackets, such as `profile["high score"]` or `profile.tags[2]`.
 
 ## Writing fields
 
@@ -112,17 +99,13 @@ when greenFlag {
 }
 ```
 
-The variable must already be declared with `let`, `cloud let`, or `list` (or be
-a parameter). An assignment to an undeclared name is an error, and the linter
-can insert a missing declaration with `fx lint --fix`.
+The variable must already be declared with `let`, `cloud let`, or `list` (or be a parameter). An assignment to an undeclared name is an error, and the linter can insert a missing declaration with `fx lint --fix`.
 
 ### Dynamic keys and positions
 
-If the key or position is stored in a variable, brackets won't work. Use the
-`json.*` blocks instead:
+If the key or position is stored in a variable, brackets won't work. Use the `json.*` blocks instead:
 
-Declare the key and result variables at the top level, then use them in the
-script:
+Declare the key and result variables at the top level, then use them in the script:
 
 ```tfx
 let key = "level";
@@ -158,8 +141,7 @@ You can't call a method on a JSON value:
 profile.tags.push("sharp");   // error: JSON method calls are not supported
 ```
 
-Instead, the JSON extension provides blocks that return a changed copy. Assign
-that result back to the variable or field:
+Instead, the JSON extension provides blocks that return a changed copy. Assign that result back to the variable or field:
 
 ```tfx
 profile.tags = json.arrayPush("sharp", profile.tags);
@@ -167,8 +149,7 @@ profile.tags = json.arrayPush("sharp", profile.tags);
 
 ## JSON blocks
 
-These blocks come from the JSON extension. Blocks that change a value return a
-new value instead of changing the old one, so assign the result back.
+These blocks come from the JSON extension. Blocks that change a value return a new value instead of changing the old one, so assign the result back.
 
 | Block                                   | What it does                                           |
 | --------------------------------------- | ------------------------------------------------------ |
@@ -189,9 +170,7 @@ new value instead of changing the old one, so assign the result back.
 | `json.length(value)`                    | Returns the length of an array or object.              |
 | `json.isValid(text)`                    | Returns true if text is valid JSON.                    |
 
-Some JSON blocks in the catalog are advanced helpers, such as
-`json.getAll`, `json.new`, `json.vmGetList`, and `json.vmSetList`. Browse
-them with:
+Some JSON blocks in the catalog are advanced helpers, such as `json.getAll`, `json.new`, `json.vmGetList`, and `json.vmSetList`. Browse them with:
 
 ```bash
 fx catalog json
@@ -211,9 +190,6 @@ when greenFlag {
 }
 ```
 
-> **Note:** Because JSON is saved inside a PenguinMod variable, it appears as
-> text if you read the variable with `state.variable("inventory")` in a test.
-> Read fields with `json.get` inside a project function, or compare the JSON
-> text, when testing structured data.
+> **Note:** Because JSON is saved inside a PenguinMod variable, it appears as text if you read the variable with `state.variable("inventory")` in a test. Read fields with `json.get` inside a project function, or compare the JSON text, when testing structured data.
 
 Next, learn about [temporary variables](/language/temporary-variables).

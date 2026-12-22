@@ -3,9 +3,7 @@ title: Features
 description: Turn project features on and off and configure them in fx.yaml.
 ---
 
-Features are optional parts of Fx that change what your project can use. Some
-are built into the language; some come with extension files that live in your
-project.
+Features are optional parts of Fx that change what your project can use. Some are built into the language; some come with extension files that live in your project.
 
 ## Manage features
 
@@ -45,8 +43,7 @@ You can also run `fx migrate` to migrate all config at once.
 
 ### Extension features: json and temporaryvariables
 
-These features write a JavaScript extension file into your project and load it
-through `fx.features`:
+These features write a JavaScript extension file into your project and load it through `fx.features`:
 
 ```yaml
 fx:
@@ -55,24 +52,17 @@ fx:
     temporaryvariables: './extensions/fx-tempvars.js'
 ```
 
-When you run `fx feature enable json`, Fx writes
-`extensions/fx-json.js` and sets the config entry. The config value can be:
+When you run `fx feature enable json`, Fx writes `extensions/fx-json.js` and sets the config entry. The config value can be:
 
-- `true` — enable the feature with the default file in your vendor folder
-  (`extensions/fx-json.js` or `extensions/fx-tempvars.js`).
+- `true` — enable the feature with the default file in your vendor folder (`extensions/fx-json.js` or `extensions/fx-tempvars.js`).
 - A string path — enable it and use that extension file.
 - A mapping with `file` — enable it and use that extension file path.
 
-Keep the generated `fx-json.js` and `fx-tempvars.js` files in your project and
-commit them. If you set one of these features to `true` before the extension
-file exists (for example, by editing `fx.yaml` by hand), run
-`fx feature update json` or `fx feature update temporaryvariables` to write the
-file.
+Keep the generated `fx-json.js` and `fx-tempvars.js` files in your project and commit them. If you set one of these features to `true` before the extension file exists (for example, by editing `fx.yaml` by hand), run `fx feature update json` or `fx feature update temporaryvariables` to write the file.
 
 ### Core features: partialSprites, tests, run
 
-These features are part of Fx itself. They can be turned on with `true` or a
-mapping that includes `enabled` and extra settings.
+These features are part of Fx itself. They can be turned on with `true` or a mapping that includes `enabled` and extra settings.
 
 ```yaml
 fx:
@@ -97,37 +87,25 @@ fx:
 
 Notes:
 
-- **partialSprites** changes how sprites are merged, so turn it on before you
-  use `partial sprite` in any file. Without it, partial sprites are an error
-  (`FX803`).
-- **Running tests and runs doesn't require enabling `tests` or `run`.** You can
-  write `test/` and `run/` files and call `fx test` or `fx run` in a fresh
-  project. Enable the feature when you want to store non-default settings in
-  `fx.yaml`.
-- Enabling `tests` or `run` with `fx feature enable` writes a basic config
-  entry; edit it to add custom settings.
+- **partialSprites** changes how sprites are merged, so turn it on before you use `partial sprite` in any file. Without it, partial sprites are an error (`FX803`).
+- **Running tests and runs doesn't require enabling `tests` or `run`.** You can write `test/` and `run/` files and call `fx test` or `fx run` in a fresh project. Enable the feature when you want to store non-default settings in `fx.yaml`.
+- Enabling `tests` or `run` with `fx feature enable` writes a basic config entry; edit it to add custom settings.
 
 ## Legacy feature settings
 
-Older projects sometimes set features directly under `fx`, such as
-`fx.tests`, `fx.run`, or `fx.partialSprites`. Fx still reads those keys when the
-matching key is missing from `fx.features`, so old projects keep working.
-`fx feature migrate` (or `fx migrate`) moves them to `fx.features`.
+Older projects sometimes set features directly under `fx`, such as `fx.tests`, `fx.run`, or `fx.partialSprites`. Fx still reads those keys when the matching key is missing from `fx.features`, so old projects keep working. `fx feature migrate` (or `fx migrate`) moves them to `fx.features`.
 
 New projects should always use `fx.features`.
 
 ## Feature file updates
 
-If you upgrade Fx and a feature extension file is older than the Fx version you
-use, run:
+If you upgrade Fx and a feature extension file is older than the Fx version you use, run:
 
 ```bash
 fx feature update json
 fx feature update temporaryvariables
 ```
 
-This refreshes the extension file from the Fx core. Check the diff before you
-commit it. `fx feature update` on `partialSprites`, `tests`, or `run` tells you
-they are already up to date.
+This refreshes the extension file from the Fx core. Check the diff before you commit it. `fx feature update` on `partialSprites`, `tests`, or `run` tells you they are already up to date.
 
 Next, manage sprite archives with [fx sprite](/extensions/sprites).

@@ -3,15 +3,11 @@ title: Pen and other built-in extension blocks
 description: Use the Pen extension, tempvars blocks, and blocks from bundled PenguinMod extensions.
 ---
 
-Fx ships with a catalog of core blocks and blocks from extensions that
-PenguinMod includes. This page covers the ones you are most likely to use
-directly: Pen, temporary variable blocks, and the `pm` helpers.
+Fx ships with a catalog of core blocks and blocks from extensions that PenguinMod includes. This page covers the ones you are most likely to use directly: Pen, temporary variable blocks, and the `pm` helpers.
 
 ## Pen
 
-The Pen extension draws on the stage. It is a bundled extension: when you call a
-`pen` block, Fx adds `pen` to the project's extension list automatically. You
-do not need to vendor a file for it.
+The Pen extension draws on the stage. It is a bundled extension: when you call a `pen` block, Fx adds `pen` to the project's extension list automatically. You do not need to vendor a file for it.
 
 | Block                                          | What it does                                                         |
 | ---------------------------------------------- | -------------------------------------------------------------------- |
@@ -39,14 +35,11 @@ when greenFlag {
 }
 ```
 
-Pen needs a sprite that can move. Moving the sprite with `motion.moveSteps`,
-`motion.goToXY`, or `motion.glideToXY` draws while the pen is down.
+Pen needs a sprite that can move. Moving the sprite with `motion.moveSteps`, `motion.goToXY`, or `motion.glideToXY` draws while the pen is down.
 
 ## Temporary variable blocks
 
-When the [temporary variables feature](/language/temporary-variables) is on,
-your `thread let` and `runtime let` declarations compile to these blocks. You
-don't normally call them by hand, but you can browse them:
+When the [temporary variables feature](/language/temporary-variables) is on, your `thread let` and `runtime let` declarations compile to these blocks. You don't normally call them by hand, but you can browse them:
 
 ```bash
 fx catalog tempvars
@@ -65,8 +58,7 @@ fx catalog tempvars
 | `tempvars.deleteRuntime(name)`         | Removes a runtime variable.        |
 | `tempvars.deleteAllRuntime()`          | Removes every runtime variable.    |
 
-These blocks belong to the `fxTempVars` extension, which comes from the
-temporary variables feature file in your project.
+These blocks belong to the `fxTempVars` extension, which comes from the temporary variables feature file in your project.
 
 ## PenguinMod helpers
 
@@ -88,9 +80,7 @@ when greenFlag {
 
 ## Bundled extensions
 
-The built-in catalog includes blocks from many PenguinMod extensions, such as
-canvas, music, text-to-speech, video sensing, and others. Fx knows their block
-names, so you can call them like any other block:
+The built-in catalog includes blocks from many PenguinMod extensions, such as canvas, music, text-to-speech, video sensing, and others. Fx knows their block names, so you can call them like any other block:
 
 ```bash
 fx catalog music
@@ -98,17 +88,12 @@ fx catalog translate
 fx catalog --kind command
 ```
 
-When a project uses a block from a bundled extension, Fx adds that extension's
-ID to the built project. The extension itself is loaded by PenguinMod when the
-project opens, just as if you had added it in the editor.
+When a project uses a block from a bundled extension, Fx adds that extension's ID to the built project. The extension itself is loaded by PenguinMod when the project opens, just as if you had added it in the editor.
 
-Only blocks that Fx knows appear in `fx catalog`. For a custom extension you
-add to the project, load the extension first (see
-[Extensions](/extensions/extensions)), then search for its blocks.
+Only blocks that Fx knows appear in `fx catalog`. For a custom extension you add to the project, load the extension first (see [Extensions](/extensions/extensions)), then search for its blocks.
 
 ## JSON blocks
 
-The JSON extension has its own guide because it changes how data works in the
-language. See [JSON values](/language/json) for the blocks, with examples.
+The JSON extension has its own guide because it changes how data works in the language. See [JSON values](/language/json) for the blocks, with examples.
 
 Next, learn how to keep your code tidy with [formatting](/tools/formatting).

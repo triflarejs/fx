@@ -3,8 +3,7 @@ title: Functions
 description: Group statements into reusable helpers, return values, and run code instantly with warp.
 ---
 
-A function is a named group of statements. You declare it once in a sprite or
-on the stage, then call it from scripts in that same target.
+A function is a named group of statements. You declare it once in a sprite or on the stage, then call it from scripts in that same target.
 
 ```tfx
 function greet(name) {
@@ -18,20 +17,13 @@ when greenFlag {
 
 ## Where functions live
 
-- A function declared in a `sprite` belongs to that sprite. That sprite's
-  scripts can call it.
-- A function declared on the stage belongs to the stage. Stage scripts can call
-  it.
-- A sprite cannot call a function declared in another sprite or on the stage,
-  and the stage cannot call a sprite's function.
+- A function declared in a `sprite` belongs to that sprite. That sprite's scripts can call it.
+- A function declared on the stage belongs to the stage. Stage scripts can call it.
+- A sprite cannot call a function declared in another sprite or on the stage, and the stage cannot call a sprite's function.
 - Function names must be unique inside a sprite or on the stage.
-- Functions can call other functions in the same target. They can also call
-  both earlier and later declarations, because Fx collects declarations before
-  it builds scripts.
+- Functions can call other functions in the same target. They can also call both earlier and later declarations, because Fx collects declarations before it builds scripts.
 
-> **Tip:** If two sprites need the same helper, write it once in each sprite, or
-> use a broadcast. Stage scripts can be triggered from any sprite with
-> `events.broadcast`.
+> **Tip:** If two sprites need the same helper, write it once in each sprite, or use a broadcast. Stage scripts can be triggered from any sprite with `events.broadcast`.
 
 ## Parameters
 
@@ -52,9 +44,7 @@ function showScore(player, score) {
 }
 ```
 
-You can use a parameter with `=` to change its value inside the function, but
-compound assignments such as `+=` on a parameter are not supported. Make a
-regular variable if you need that.
+You can use a parameter with `=` to change its value inside the function, but compound assignments such as `+=` on a parameter are not supported. Make a regular variable if you need that.
 
 ### Type hints
 
@@ -69,11 +59,9 @@ function setAlarm(enabled: boolean, volume: number, label: string) {
 }
 ```
 
-`boolean`, `number`, and `string` hints tell Fx which kind of slot the argument
-should go into. A `boolean` hint makes the editor accept a boolean block.
+`boolean`, `number`, and `string` hints tell Fx which kind of slot the argument should go into. A `boolean` hint makes the editor accept a boolean block.
 
-The hints are mainly descriptive. They don't convert values and they don't
-stop you from passing another kind of value.
+The hints are mainly descriptive. They don't convert values and they don't stop you from passing another kind of value.
 
 ## Returning a value
 
@@ -91,12 +79,9 @@ when greenFlag {
 
 Rules for returning values:
 
-- A `returning function` must return a value on every path (`FX308`). If a path
-  reaches the end without a `return`, Fx reports an error.
-- Use `returning function` only where a value is expected, such as in an
-  expression or as an argument.
-- A plain function can use `return;` to leave early, but it cannot return a
-  value (`FX309`).
+- A `returning function` must return a value on every path (`FX308`). If a path reaches the end without a `return`, Fx reports an error.
+- Use `returning function` only where a value is expected, such as in an expression or as an argument.
+- A plain function can use `return;` to leave early, but it cannot return a value (`FX309`).
 - No statement can follow `return` in the same block.
 
 ```tfx
@@ -111,9 +96,7 @@ function clampToStage() {
 
 ## Instant (warp) functions
 
-By default, a function can contain blocks that wait or yield, such as
-`control.wait` or `motion.glideToXY`. PenguinMod runs functions frame by frame
-like normal scripts.
+By default, a function can contain blocks that wait or yield, such as `control.wait` or `motion.glideToXY`. PenguinMod runs functions frame by frame like normal scripts.
 
 Add `warp` to make the function finish in one frame:
 
@@ -138,13 +121,9 @@ returning warp function distanceFromOrigin(x, y) {
 }
 ```
 
-Write the modifiers in either order (`returning warp function` or
-`warp returning function`).
+Write the modifiers in either order (`returning warp function` or `warp returning function`).
 
-A warp function runs without screen updates between its blocks. If it uses a
-block that yields or waits, the linter warns (`FX506`), because the result may
-not be what you expect. Keep warp functions for quick calculations and block
-sequences.
+A warp function runs without screen updates between its blocks. If it uses a block that yields or waits, the linter warns (`FX506`), because the result may not be what you expect. Keep warp functions for quick calculations and block sequences.
 
 ## Calling functions
 
@@ -165,13 +144,11 @@ if (isReady()) {
 }
 ```
 
-Call a function only from a script or another function in the same target. You
-can't use a function as a `when` hat.
+Call a function only from a script or another function in the same target. You can't use a function as a `when` hat.
 
 ## Documentation comments
 
-Strict linting expects a comment before each function so readers can see what
-it does (`FX908`):
+Strict linting expects a comment before each function so readers can see what it does (`FX908`):
 
 ```tfx
 // Moves the sprite upward by the given amount.

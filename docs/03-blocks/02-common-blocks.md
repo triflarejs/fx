@@ -3,8 +3,7 @@ title: Common blocks
 description: A quick reference for the blocks you use most in Motion, Looks, Sound, Events, Control, Sensing, and Operators.
 ---
 
-This page covers the blocks most projects use. It is a starting point, not a
-complete list. Run `fx catalog` to see every block available in your build.
+This page covers the blocks most projects use. It is a starting point, not a complete list. Run `fx catalog` to see every block available in your build.
 
 ## Motion
 
@@ -215,12 +214,8 @@ if (total > 100 and not discount) {
 }
 ```
 
-See [Expressions and operators](/language/expressions) for precedence and
-examples.
+See [Expressions and operators](/language/expressions) for precedence and examples.
 
 ## Other blocks
 
-The built-in catalog also has Pen blocks, JSON blocks, temporary variable
-blocks, run helpers, and blocks from bundled PenguinMod extensions. See
-[Built-in extensions and blocks](/blocks/built-in-extensions) and use
-`fx catalog` to search.
+The built-in catalog also has Pen blocks, JSON blocks, temporary variable blocks, run helpers, and blocks from bundled PenguinMod extensions. See [Built-in extensions and blocks](/blocks/built-in-extensions) and use `fx catalog` to search.

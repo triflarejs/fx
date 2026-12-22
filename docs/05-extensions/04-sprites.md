@@ -3,8 +3,7 @@ title: Working with sprite archives
 description: List, add, build, and remove sprites with fx sprite.
 ---
 
-`fx sprite` helps when you want to reuse a sprite from another project or pull
-one sprite out of your project into its own archive.
+`fx sprite` helps when you want to reuse a sprite from another project or pull one sprite out of your project into its own archive.
 
 ```bash
 fx sprite list
@@ -37,8 +36,7 @@ Options:
 fx sprite list
 ```
 
-This scans your `.tfx` source files for `sprite "Name"` and prints a table of
-names and files. It is a quick way to see which file declares which sprite.
+This scans your `.tfx` source files for `sprite "Name"` and prints a table of names and files. It is a quick way to see which file declares which sprite.
 
 ## Add a sprite from an archive
 
@@ -50,18 +48,11 @@ fx sprite add robot.pms --name Robot
 `fx sprite add`:
 
 1. Reads the `.pms`, `.sb3`, or `.pmp` archive and decompiles it.
-2. Copies every file in the archive except `project.json` into `assets/`,
-   keeping the archive's folder structure.
-3. Writes the decompiled source to `src/<slug>.tfx`. The sprite name comes from
-   `--name`, then from the first sprite in the archive, then from the archive
-   file name.
+2. Copies every file in the archive except `project.json` into `assets/`, keeping the archive's folder structure.
+3. Writes the decompiled source to `src/<slug>.tfx`. The sprite name comes from `--name`, then from the first sprite in the archive, then from the archive file name.
 4. Refuses to overwrite an existing source file unless you pass `--force`.
 
-> **Important:** Review the new file before you check or build. `fx sprite add`
-> copies assets into `assets/`, but the decompiled source keeps the asset names
-> from inside the archive. You usually need to update the `costumes` and `sounds`
-> paths to point at `../assets/...`. Also, if the archive contains a stage, the
-> decompiled source can include that stage too; trim what you don't want.
+> **Important:** Review the new file before you check or build. `fx sprite add` copies assets into `assets/`, but the decompiled source keeps the asset names from inside the archive. You usually need to update the `costumes` and `sounds` paths to point at `../assets/...`. Also, if the archive contains a stage, the decompiled source can include that stage too; trim what you don't want.
 
 A quick check after adding:
 
@@ -69,8 +60,7 @@ A quick check after adding:
 fx check
 ```
 
-Fix any missing asset errors (`FX701`) by adjusting the paths in the new sprite
-file to match the files in `assets/`.
+Fix any missing asset errors (`FX701`) by adjusting the paths in the new sprite file to match the files in `assets/`.
 
 ## Build a sprite archive
 
@@ -78,8 +68,7 @@ file to match the files in `assets/`.
 fx sprite build Cat
 ```
 
-This builds your project and writes `build/cat.pms`. The archive contains a
-`project.json` with the stage and the chosen sprite, plus the project's assets.
+This builds your project and writes `build/cat.pms`. The archive contains a `project.json` with the stage and the chosen sprite, plus the project's assets.
 
 Choose another output path with `-o`:
 
@@ -95,14 +84,9 @@ If no sprite has that name, Fx lists the sprites that are available.
 fx sprite remove Cat
 ```
 
-`fx sprite remove` deletes the source file or files that declare the sprite, but
-only when every one of them contains nothing else: no stage, no top-level
-items, and no other sprites in the same file.
+`fx sprite remove` deletes the source file or files that declare the sprite, but only when every one of them contains nothing else: no stage, no top-level items, and no other sprites in the same file.
 
-If the file also holds other code, Fx stops and asks you to remove the sprite
-block by hand (`E_SPRITE_SHARED_FILE`). That keeps you from losing other sprites
-or stage scripts by accident. `remove` does not delete costume or sound files
-from `assets/`.
+If the file also holds other code, Fx stops and asks you to remove the sprite block by hand (`E_SPRITE_SHARED_FILE`). That keeps you from losing other sprites or stage scripts by accident. `remove` does not delete costume or sound files from `assets/`.
 
 ## A sprite workflow
 

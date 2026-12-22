@@ -25,8 +25,7 @@ my-game/
     └── cat.svg
 ```
 
-- `fx.yaml` holds project settings, such as the name, stage size, and frame
-  rate.
+- `fx.yaml` holds project settings, such as the name, stage size, and frame rate.
 - `src/main.tfx` holds your first sprite and its scripts.
 - `assets/cat.svg` is the cat costume used by the starter sprite.
 
@@ -44,8 +43,7 @@ Then build the project:
 fx build
 ```
 
-Fx creates `build/my-game.pmp`. A `.pmp` file is a PenguinMod project archive.
-You can share it, open it in the editor, or keep it as a build output.
+Fx creates `build/my-game.pmp`. A `.pmp` file is a PenguinMod project archive. You can share it, open it in the editor, or keep it as a build output.
 
 ## 3. Preview in the editor
 
@@ -55,20 +53,15 @@ To open the built project in the PenguinMod editor, run:
 fx open
 ```
 
-Fx starts a small local web server and opens the editor with your project
-loaded. Keep the terminal open while you work, and press `Ctrl+C` when you are
-done.
+Fx starts a small local web server and opens the editor with your project loaded. Keep the terminal open while you work, and press `Ctrl+C` when you are done.
 
-If you want Fx to rebuild every time you save a file, use the development
-preview instead:
+If you want Fx to rebuild every time you save a file, use the development preview instead:
 
 ```bash
 fx dev
 ```
 
-Edit a file in your editor and save it. Fx rebuilds the project, and you can
-reload the project in the PenguinMod editor to pick up the new build. See
-[Previewing a project](/tools/previewing) for the server options.
+Edit a file in your editor and save it. Fx rebuilds the project, and you can reload the project in the PenguinMod editor to pick up the new build. See [Previewing a project](/tools/previewing) for the server options.
 
 ## 4. Make it yours
 
@@ -99,16 +92,12 @@ sprite "Cat" {
 Here is what each part does:
 
 - `sprite "Cat"` starts a sprite named Cat.
-- `costumes` gives the sprite a costume named `cat`. The path is relative to
-  `src/main.tfx`.
+- `costumes` gives the sprite a costume named `cat`. The path is relative to `src/main.tfx`.
 - `let score = 0;` declares a variable that belongs to the sprite.
-- `when greenFlag` runs when the green flag is clicked. The sprite moves to the
-  center and keeps turning slowly.
-- `when keyPressed("space")` runs when you press the space bar. It adds one to
-  the score and shows a speech bubble for one second.
+- `when greenFlag` runs when the green flag is clicked. The sprite moves to the center and keeps turning slowly.
+- `when keyPressed("space")` runs when you press the space bar. It adds one to the score and shows a speech bubble for one second.
 
-Try changing `"Score: "` to your own message, or change `1` to a different
-turning speed. Save the file, then run `fx build` again.
+Try changing `"Score: "` to your own message, or change `1` to a different turning speed. Save the file, then run `fx build` again.
 
 ## Options for fx init
 
@@ -128,12 +117,10 @@ The three templates are:
 | `empty`  | A single `when greenFlag` script that says "Hello, world!".                  |
 | `blank`  | Only a comment in `src/main.tfx`.                                            |
 
-The generated `fx.yaml` uses 60 frames per second and smooth interpolation by
-default. You can change both in [fx.yaml](/configuration/fx-yaml).
+The generated `fx.yaml` uses 60 frames per second and smooth interpolation by default. You can change both in [fx.yaml](/configuration/fx-yaml).
 
 ## What to try next
 
 - Learn the [language basics](/language/language-basics).
 - Look up [common blocks](/blocks/common-blocks).
-- Add a [test](/tools/testing) so you can check the score without clicking the
-  game by hand.
+- Add a [test](/tools/testing) so you can check the score without clicking the game by hand.

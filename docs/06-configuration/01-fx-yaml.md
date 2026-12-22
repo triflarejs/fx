@@ -3,9 +3,7 @@ title: Project configuration
 description: Reference for fx.yaml, including project settings, features, lint, libraries, vendor entries, and security.
 ---
 
-Every Fx project has one config file: `fx.yaml` (or `fx.yml`). It holds project
-settings, extension settings, lint rules, and optional features. Fx looks for
-`fx.yaml` first, then `fx.yml`.
+Every Fx project has one config file: `fx.yaml` (or `fx.yml`). It holds project settings, extension settings, lint rules, and optional features. Fx looks for `fx.yaml` first, then `fx.yml`.
 
 ## A complete example
 
@@ -45,17 +43,13 @@ vendor:
     unsandboxed: false
 ```
 
-A small project usually only needs the `project` and `fx.version` sections.
-`fx init` creates a minimal config for you.
+A small project usually only needs the `project` and `fx.version` sections. `fx init` creates a minimal config for you.
 
 ## Where config lives and how it is found
 
-- Run commands from anywhere inside the project. Fx looks for `fx.yaml` or
-  `fx.yml` in the current folder and then in parent folders.
-- Pass `-c` or `--config <path>` to use a specific file. An explicit path that
-  doesn't exist is an error.
-- The folder that holds the config file is the project root. Relative paths in
-  the config are resolved from there.
+- Run commands from anywhere inside the project. Fx looks for `fx.yaml` or `fx.yml` in the current folder and then in parent folders.
+- Pass `-c` or `--config <path>` to use a specific file. An explicit path that doesn't exist is an error.
+- The folder that holds the config file is the project root. Relative paths in the config are resolved from there.
 
 ## project
 
@@ -74,8 +68,7 @@ The `project` section sets PenguinMod project settings.
 | `extensions`        | `[]`                          | Legacy list of extension IDs/URLs. Prefer `vendor:` and `fx.features`.                     |
 | `unsandboxed`       | `[]`                          | Extension IDs allowed to run unsandboxed. See [Security](/configuration/security).         |
 
-The generated `fx init` project uses `fps: 60` and `interpolation: true` for
-smoother motion. Those are project choices, not global defaults.
+The generated `fx init` project uses `fps: 60` and `interpolation: true` for smoother motion. Those are project choices, not global defaults.
 
 ## fx
 
@@ -92,10 +85,7 @@ The `fx` section holds settings for Fx itself.
 
 ### fx.version
 
-`fx.version` lets the launcher pick an Fx version for a project. You can write
-an exact version such as `"3.0.0"`, a range, or a full version string. The
-launcher reads the nearest config file to find the pin. See
-[Versions and the launcher](/reference/version-manager).
+`fx.version` lets the launcher pick an Fx version for a project. You can write an exact version such as `"3.0.0"`, a range, or a full version string. The launcher reads the nearest config file to find the pin. See [Versions and the launcher](/reference/version-manager).
 
 ### fx.lint
 
@@ -109,8 +99,7 @@ fx:
 ```
 
 - `extends`: `minimal`, `recommended` (default), `strict`, or `all`.
-- `rules`: a mapping from rule ID to `error`, `warn`/`warning`, or
-  `off`/`none`.
+- `rules`: a mapping from rule ID to `error`, `warn`/`warning`, or `off`/`none`.
 
 Unknown presets, unknown rule IDs, and unknown keys are rejected.
 
@@ -128,9 +117,7 @@ fx:
 - A list uses the folder or file name as the library name.
 - A mapping gives each library an explicit name.
 
-A library path can be a file or a folder. Paths are resolved relative to the
-config file's folder. Libraries are also loaded automatically as part of the
-project. See [Project layout and files](/getting-started/project-layout#includes-and-libraries).
+A library path can be a file or a folder. Paths are resolved relative to the config file's folder. Libraries are also loaded automatically as part of the project. See [Project layout and files](/getting-started/project-layout#includes-and-libraries).
 
 ### fx.features
 
@@ -158,8 +145,7 @@ fx:
 | `tests`              | `true`, `false`, or a mapping of test settings                |
 | `run`                | `true`, `false`, or a mapping of run settings                 |
 
-See [Features](/extensions/features) for what each feature does and its
-settings.
+See [Features](/extensions/features) for what each feature does and its settings.
 
 ## vendor
 
@@ -173,26 +159,20 @@ vendor:
   localTools: ./tools/local.js
 ```
 
-A vendor entry can be a string (source path or URL) or a mapping with `url`,
-`source`, `path`, `file`, `unsandboxed`, and `volatile`. See
-[Vendoring extensions](/extensions/vendoring) for all keys.
+A vendor entry can be a string (source path or URL) or a mapping with `url`, `source`, `path`, `file`, `unsandboxed`, and `volatile`. See [Vendoring extensions](/extensions/vendoring) for all keys.
 
 ## Legacy and deprecated keys
 
 Fx 3 still reads some older config shapes so existing projects keep working:
 
 - `fx.yml` is read when `fx.yaml` is missing.
-- `interpolation` accepts `interpolate`; `hq` accepts `hqPen`; `fps` accepts
-  `framerate`.
-- `fx.tests`, `fx.run`, and `fx.partialSprites` still work when the matching
-  key is missing from `fx.features`.
+- `interpolation` accepts `interpolate`; `hq` accepts `hqPen`; `fps` accepts `framerate`.
+- `fx.tests`, `fx.run`, and `fx.partialSprites` still work when the matching key is missing from `fx.features`.
 - Top-level `features` and `vendorDir` are still read.
 - `project.extensions` is a legacy list of extensions.
 
-Unknown keys produce a warning (`FX710`), and deprecated keys produce a warning
-(`FX711`). Run `fx migrate` to rewrite an older config into the current layout.
+Unknown keys produce a warning (`FX710`), and deprecated keys produce a warning (`FX711`). Run `fx migrate` to rewrite an older config into the current layout.
 
-> **Note:** A `package:` block from older Fx versions is ignored by the Fx 3
-> CLI. Use the `fx package` command flags instead.
+> **Note:** A `package:` block from older Fx versions is ignored by the Fx 3 CLI. Use the `fx package` command flags instead.
 
 Next, review [Security settings](/configuration/security).

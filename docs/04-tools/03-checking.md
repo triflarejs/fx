@@ -3,9 +3,7 @@ title: Checking a project
 description: Run fx check to catch errors in source, config, assets, tests, and run files before building.
 ---
 
-`fx check` is the all-in-one "will this project work?" command. It reads the
-project, runs the linter, compiles it without writing a `.pmp`, and parses test
-and run files.
+`fx check` is the all-in-one "will this project work?" command. It reads the project, runs the linter, compiles it without writing a `.pmp`, and parses test and run files.
 
 ```bash
 fx check
@@ -24,16 +22,11 @@ Run it from the project folder with no arguments to check everything.
 ## What fx check looks for
 
 - **Config errors:** bad YAML, unknown keys, wrong types, and deprecated keys.
-- **Source errors:** syntax errors, unknown blocks, undeclared variables and
-  lists, invalid event hats, invalid control flow, and function problems.
-- **Project mistakes:** duplicate sprite names, a missing or duplicate stage,
-  partial sprite feature problems, and bad `include`/library paths.
-- **Assets:** missing costume or sound files (`FX701`), unusual formats
-  (`FX702`), and unused files under `assets/` (`FX703`).
-- **Extensions:** unavailable or unloadable extensions, missing feature
-  extension files, and stale vendored hashes.
-- **Tests and run files:** test and run files must parse and follow their file
-  rules, even though `fx check` doesn't execute them.
+- **Source errors:** syntax errors, unknown blocks, undeclared variables and lists, invalid event hats, invalid control flow, and function problems.
+- **Project mistakes:** duplicate sprite names, a missing or duplicate stage, partial sprite feature problems, and bad `include`/library paths.
+- **Assets:** missing costume or sound files (`FX701`), unusual formats (`FX702`), and unused files under `assets/` (`FX703`).
+- **Extensions:** unavailable or unloadable extensions, missing feature extension files, and stale vendored hashes.
+- **Tests and run files:** test and run files must parse and follow their file rules, even though `fx check` doesn't execute them.
 
 `fx check` reports errors and warnings with file, line, and column numbers:
 
@@ -58,9 +51,7 @@ Passing a file checks only that file as source:
 fx check src/main.tfx
 ```
 
-In a multi-file project, most checks need the whole project: variables and
-sprites may be declared in other files. Run `fx check` with no file argument
-unless you specifically want to check one file on its own.
+In a multi-file project, most checks need the whole project: variables and sprites may be declared in other files. Run `fx check` with no file argument unless you specifically want to check one file on its own.
 
 ## fx check vs fx lint vs fx test
 
@@ -71,8 +62,7 @@ unless you specifically want to check one file on its own.
 | `fx test`  | Actually runs your tests in a headless PenguinMod VM.             |
 | `fx build` | Compiles and writes a `.pmp` archive.                             |
 
-A good habit: run `fx check` while you edit, `fx test` before you commit, and
-`fx build` when you want to play in the editor.
+A good habit: run `fx check` while you edit, `fx test` before you commit, and `fx build` when you want to play in the editor.
 
 ## Use in CI
 

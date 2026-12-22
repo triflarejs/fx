@@ -3,8 +3,7 @@ title: Events
 description: Start scripts with hats such as when greenFlag, when keyPressed, broadcasts, and clones.
 ---
 
-Scripts do not run just because they are in the file. Each script starts with a
-**hat**: a `when ...` header that tells PenguinMod when to run the block stack.
+Scripts do not run just because they are in the file. Each script starts with a **hat**: a `when ...` header that tells PenguinMod when to run the block stack.
 
 ```tfx
 when greenFlag {
@@ -12,8 +11,7 @@ when greenFlag {
 }
 ```
 
-You can have as many scripts as you like in a sprite or on the stage. They run
-independently.
+You can have as many scripts as you like in a sprite or on the stage. They run independently.
 
 ## Core event hats
 
@@ -46,8 +44,7 @@ when keyPressed("any") {
 
 ## Broadcasts
 
-A broadcast is a named message that scripts can listen for. Send it with
-`events.broadcast` or `events.broadcastAndWait`:
+A broadcast is a named message that scripts can listen for. Send it with `events.broadcast` or `events.broadcastAndWait`:
 
 ```tfx
 let playing = false;
@@ -66,10 +63,8 @@ when broadcast("Start Game") {
 
 The difference between the two commands:
 
-- `events.broadcast("name")` starts every receiving script and continues at
-  once.
-- `events.broadcastAndWait("name")` starts every receiving script and waits
-  until all of them finish before continuing.
+- `events.broadcast("name")` starts every receiving script and continues at once.
+- `events.broadcastAndWait("name")` starts every receiving script and waits until all of them finish before continuing.
 
 ```tfx
 when greenFlag {
@@ -78,13 +73,11 @@ when greenFlag {
 }
 ```
 
-A broadcast name is plain text. Use the same spelling and capitals everywhere:
-`"Start Game"` is not the same broadcast as `"start game"`.
+A broadcast name is plain text. Use the same spelling and capitals everywhere: `"Start Game"` is not the same broadcast as `"start game"`.
 
 ## Clones
 
-Create a clone with `control.clone` and give it its own `when cloneStart`
-script:
+Create a clone with `control.clone` and give it its own `when cloneStart` script:
 
 ```tfx
 sprite "Bullet" {
@@ -101,14 +94,11 @@ sprite "Bullet" {
 }
 ```
 
-The clone's `when cloneStart` script runs in the new clone. The original sprite
-does not run it. Each clone has its own copy of the sprite's local variables
-and thread state, while global variables are shared with every clone.
+The clone's `when cloneStart` script runs in the new clone. The original sprite does not run it. Each clone has its own copy of the sprite's local variables and thread state, while global variables are shared with every clone.
 
 ## Hat arguments
 
-Some hats take one value, such as a key, broadcast name, backdrop name, or
-threshold:
+Some hats take one value, such as a key, broadcast name, backdrop name, or threshold:
 
 ```tfx
 when backdropSwitchesTo("night") {
@@ -120,13 +110,11 @@ when timerGreaterThan(30) {
 }
 ```
 
-Pass a literal value that the block's menu supports. The compiler shows an
-error if the hat does not exist or its arguments do not match.
+Pass a literal value that the block's menu supports. The compiler shows an error if the hat does not exist or its arguments do not match.
 
 ## Extension events
 
-Extensions can define their own hats. They usually look like a block call after
-`when`:
+Extensions can define their own hats. They usually look like a block call after `when`:
 
 ```tfx
 when myExtension.onSomethingHappened {
@@ -138,14 +126,11 @@ when myExtension.received(value) {
 }
 ```
 
-The exact name and arguments depend on the extension. Use
-`fx catalog` to search for blocks and extension events; names from an extension
-show up once the extension is loaded into the project.
+The exact name and arguments depend on the extension. Use `fx catalog` to search for blocks and extension events; names from an extension show up once the extension is loaded into the project.
 
 ## Calling a script from another script
 
-You can't call a `when` script like a function. To start a script that reacts
-to an event, send a broadcast that it listens for:
+You can't call a `when` script like a function. To start a script that reacts to an event, send a broadcast that it listens for:
 
 ```tfx
 when greenFlag {

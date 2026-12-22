@@ -3,8 +3,7 @@ title: Control flow
 description: Make decisions, repeat code, wait, and stop scripts.
 ---
 
-Control flow decides which statements run and how often. Fx has friendly
-shortcuts for the common PenguinMod control blocks.
+Control flow decides which statements run and how often. Fx has friendly shortcuts for the common PenguinMod control blocks.
 
 ## If and else
 
@@ -63,8 +62,7 @@ while (sensing.keyPressed("space")) {
 }
 ```
 
-`while` checks the condition before each run of the body. When the condition
-becomes false, the loop ends.
+`while` checks the condition before each run of the body. When the condition becomes false, the loop ends.
 
 ## Repeat forever
 
@@ -74,18 +72,13 @@ forever {
 }
 ```
 
-A `forever` loop never ends on its own. In PenguinMod, the script keeps
-running until the project stops or another script stops it.
+A `forever` loop never ends on its own. In PenguinMod, the script keeps running until the project stops or another script stops it.
 
-> **Tip:** A loop that never changes anything or never lets other scripts run
-> gets a lint warning (`FX301`). If a loop runs for a long time, make sure its
-> body changes something over time, such as a variable, or includes a wait.
+> **Tip:** A loop that never changes anything or never lets other scripts run gets a lint warning (`FX301`). If a loop runs for a long time, make sure its body changes something over time, such as a variable, or includes a wait.
 
 ## Loop blocks with bodies
 
-The same loops are also available as blocks. This is useful when you want to
-write things in the order the block shows them, or when you use a less common
-control block.
+The same loops are also available as blocks. This is useful when you want to write things in the order the block shows them, or when you use a less common control block.
 
 ```tfx
 control.repeat(4) {
@@ -105,8 +98,7 @@ control.forever {
 }
 ```
 
-`repeatUntil` has no shorthand keyword. It repeats until the condition becomes
-true, which is the opposite of `while`.
+`repeatUntil` has no shorthand keyword. It repeats until the condition becomes true, which is the opposite of `while`.
 
 ## Waiting
 
@@ -143,23 +135,18 @@ A clone can remove itself with:
 control.deleteThisClone();
 ```
 
-Inside a function, `return` also ends the function. See
-[Functions](/language/functions).
+Inside a function, `return` also ends the function. See [Functions](/language/functions).
 
 ## Statements that end a script
 
-These statements end the current stack, so nothing can come after them in the
-same block:
+These statements end the current stack, so nothing can come after them in the same block:
 
 - `return`
 - `control.stop("all")`
 - `control.stop("this script")`
 - `control.deleteThisClone()`
 
-`control.stop("other scripts in sprite")` and `control.stop("other scripts in stage")` do not end the
-current script, so you can keep writing after them. If you put a statement
-after a statement that ends the script, the compiler reports an error and the
-linter warns (`FX101`).
+`control.stop("other scripts in sprite")` and `control.stop("other scripts in stage")` do not end the current script, so you can keep writing after them. If you put a statement after a statement that ends the script, the compiler reports an error and the linter warns (`FX101`).
 
 ## Example: countdown
 

@@ -3,8 +3,7 @@ title: Command reference
 description: Every Triflare Fx command, alias, option, default, and exit code.
 ---
 
-Run `fx --help` for a short overview, or `fx <command> --help` for the options
-of one command.
+Run `fx --help` for a short overview, or `fx <command> --help` for the options of one command.
 
 ```bash
 fx --help
@@ -56,9 +55,7 @@ These options work before or after the command name.
 | `completion <shell>`  | —          | Print a shell completion script.                                |
 | `self <command>`      | —          | Manage installed Fx versions and the launcher.                  |
 
-`-c`, `--config <path>` is available on every project command (`dev`, `build`,
-`check`, `lint`, `fmt`, `test`, `run`, `open`, `package`, `vendor`, `sprite`,
-`feature`). Use it to point at a config file outside the current folder.
+`-c`, `--config <path>` is available on every project command (`dev`, `build`, `check`, `lint`, `fmt`, `test`, `run`, `open`, `package`, `vendor`, `sprite`, `feature`). Use it to point at a config file outside the current folder.
 
 ## init
 
@@ -140,8 +137,7 @@ fx lint [input]
 | `-c`, `--config <path>` | auto    | Config file.                                   |
 | `--fix`                 | off     | Insert missing `let` declarations for `FX204`. |
 
-Lint presets and rule levels are configured in `fx.yaml` under `fx.lint`; see
-[Linting](/tools/linting).
+Lint presets and rule levels are configured in `fx.yaml` under `fx.lint`; see [Linting](/tools/linting).
 
 ## fmt
 
@@ -158,9 +154,7 @@ fx fmt [input]
 | `--stdin`               | off     | Read from standard input, write formatted code to output. |
 | `--stdout`              | off     | Print formatted code for one file; needs one file input.  |
 
-`--stdout` needs one file argument and can't be combined with `--check`. With
-no input, all `.tfx` files in the project are formatted, including test and run
-files. Alias: `fx format`.
+`--stdout` needs one file argument and can't be combined with `--check`. With no input, all `.tfx` files in the project are formatted, including test and run files. Alias: `fx format`.
 
 See [Formatting](/tools/formatting).
 
@@ -183,8 +177,7 @@ fx test [files...]
 | `--allow-project-extensions`  | off     | Trust this project's unsandboxed extensions for this run. |
 | `--allow-external-io`         | off     | Allow network access during tests.                        |
 
-Tests live in `test/**/*.test.tfx` by default. Settings can also be stored under
-`fx.features.tests`. See [Testing](/tools/testing).
+Tests live in `test/**/*.test.tfx` by default. Settings can also be stored under `fx.features.tests`. See [Testing](/tools/testing).
 
 ## run
 
@@ -203,8 +196,7 @@ fx run [files...]
 | `--allow-project-extensions`  | off     | Trust this project's unsandboxed extensions for this run. |
 | `--allow-external-io`         | off     | Allow network access during the run.                      |
 
-Run files live in `run/**/*.run.tfx` by default. See
-[Running a project headlessly](/tools/running).
+Run files live in `run/**/*.run.tfx` by default. See [Running a project headlessly](/tools/running).
 
 ## open
 
@@ -214,9 +206,7 @@ Build once, serve locally, and open the project in the PenguinMod editor.
 fx open [input]
 ```
 
-Takes the same server options as `dev`: `-c`, `-p/--port`, `--host`, `--lan`,
-`--strict-port`, `--open`, and `--no-open`. Input can be a project folder or
-source file; `.pmp` archives are rejected. Alias: `o`.
+Takes the same server options as `dev`: `-c`, `-p/--port`, `--host`, `--lan`, `--strict-port`, `--open`, and `--no-open`. Input can be a project folder or source file; `.pmp` archives are rejected. Alias: `o`.
 
 See [Previewing in the editor](/tools/previewing).
 
@@ -238,8 +228,7 @@ fx package [input]
 - `html`: `build/<name>.html` with a download link.
 - `none`: validates/builds and writes no package.
 
-Input can be a source, a project folder, or an existing `.pmp` archive. Alias:
-`pack`. See [Building and packaging](/tools/building-and-packaging).
+Input can be a source, a project folder, or an existing `.pmp` archive. Alias: `pack`. See [Building and packaging](/tools/building-and-packaging).
 
 ## decompile
 
@@ -268,8 +257,7 @@ fx catalog [query] [--kind <kind>]
 | `query`         | Text to match in block names.                         |
 | `--kind <kind>` | Filter to `command`, `reporter`, `boolean`, or `hat`. |
 
-Alias: `blocks`. `--json` prints the results as JSON. See
-[Calling blocks](/blocks/calling-blocks).
+Alias: `blocks`. `--json` prints the results as JSON. See [Calling blocks](/blocks/calling-blocks).
 
 ## vendor
 
@@ -279,8 +267,7 @@ Manage vendored extensions.
 fx vendor [action] [source]
 ```
 
-Actions: `list` (default), `add`, `install`, `update`, `outdated`, `verify`,
-`remove`, `migrate`.
+Actions: `list` (default), `add`, `install`, `update`, `outdated`, `verify`, `remove`, `migrate`.
 
 | Option           | Applies to          | What it does                          |
 | ---------------- | ------------------- | ------------------------------------- |
@@ -325,8 +312,7 @@ Actions: `list` (default), `enable`, `disable`, `update`, `migrate`.
 | `-c`, `--config` | all                 | Config file.                    |
 | `--dry-run`      | `update`, `migrate` | Report changes without writing. |
 
-Features: `json`, `partialSprites`, `run`, `temporaryvariables`, `tests`. See
-[Features](/extensions/features).
+Features: `json`, `partialSprites`, `run`, `temporaryvariables`, `tests`. See [Features](/extensions/features).
 
 ## migrate
 
@@ -340,8 +326,7 @@ fx migrate [dir]
 | ----------- | --------------------------------------------- |
 | `--dry-run` | Show planned changes without modifying files. |
 
-Runs in the current folder or the given directory. See
-[Upgrading from Fx 2](/getting-started/upgrading-from-fx-2).
+Runs in the current folder or the given directory. See [Upgrading from Fx 2](/getting-started/upgrading-from-fx-2).
 
 ## completion
 

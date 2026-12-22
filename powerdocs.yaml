@@ -10,7 +10,7 @@ output:
 site:
   url: https://triflarejs.github.io
   nav: []
-  editLink: https://github.com/triflarejs/fx/edit/latest/docs/{path}
+  editLink: https://github.com/triflarejs/fx/edit/alpha/docs/{path}
 versions:
   enabled: true
   granularity: major

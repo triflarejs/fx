@@ -3,8 +3,7 @@ title: Calling blocks
 description: How to write block calls, pass arguments and menus, and find block names with fx catalog.
 ---
 
-Almost everything you do in Fx comes from calling blocks. A block call is its
-name followed by arguments in parentheses:
+Almost everything you do in Fx comes from calling blocks. A block call is its name followed by arguments in parentheses:
 
 ```tfx
 motion.moveSteps(10);
@@ -13,14 +12,11 @@ looks.sayForSecs("Three... two...", 1);
 motion.goToXY(0, 100);
 ```
 
-The part before the dot is the block's **category**, and the part after the dot
-is the block's **name** (for example, `motion` and `moveSteps`). A block call
-ends with `;` when it is a statement.
+The part before the dot is the block's **category**, and the part after the dot is the block's **name** (for example, `motion` and `moveSteps`). A block call ends with `;` when it is a statement.
 
 ## Kinds of blocks
 
-PenguinMod blocks come in a few kinds. The kind decides where you can use the
-call:
+PenguinMod blocks come in a few kinds. The kind decides where you can use the call:
 
 | Kind     | What it is                                  | Example                                |
 | -------- | ------------------------------------------- | -------------------------------------- |
@@ -28,8 +24,7 @@ call:
 | Reporter | Produces a value. Use in an expression.     | `looks.say(motion.xPosition());`       |
 | Boolean  | Produces true or false. Use in a condition. | `if (sensing.touching("Cat")) { ... }` |
 
-A reporter or boolean is not a complete statement. You can't write
-`motion.xPosition();` on its own; use its value in a statement or condition.
+A reporter or boolean is not a complete statement. You can't write `motion.xPosition();` on its own; use its value in a statement or condition.
 
 ## Arguments
 
@@ -42,16 +37,11 @@ control.wait(0.5);
 ```
 
 - **Numbers** and **text** are written directly.
-- **Expressions** work anywhere a value is expected:
-  `motion.moveSteps(speed * 2);`
-- **Menus** are written as text strings. For example,
-  `looks.switchCostume("happy")` and `rotationStyle: "left-right"`.
-- **Booleans** are written as conditions:
-  `if (sensing.touching("Cat")) { ... }`.
+- **Expressions** work anywhere a value is expected: `motion.moveSteps(speed * 2);`
+- **Menus** are written as text strings. For example, `looks.switchCostume("happy")` and `rotationStyle: "left-right"`.
+- **Booleans** are written as conditions: `if (sensing.touching("Cat")) { ... }`.
 
-Most blocks show menus in a fixed position in the editor. Pass menu values in
-the same order that the block shows its inputs. Some blocks have optional
-trailing arguments; if you leave them out, Fx uses the block's default value.
+Most blocks show menus in a fixed position in the editor. Pass menu values in the same order that the block shows its inputs. Some blocks have optional trailing arguments; if you leave them out, Fx uses the block's default value.
 
 ## Dropdown and special values
 
@@ -73,8 +63,7 @@ Use `"_stage_"`, not `"Stage"`, when a menu should mean the stage.
 
 ## Find any block with fx catalog
 
-Fx knows the core PenguinMod blocks and many built-in extension blocks. Search
-your local catalog with `fx catalog`:
+Fx knows the core PenguinMod blocks and many built-in extension blocks. Search your local catalog with `fx catalog`:
 
 ```bash
 fx catalog
@@ -85,36 +74,25 @@ fx catalog --kind reporter
 fx catalog pen
 ```
 
-Each result shows the exact call name, its PenguinMod opcode, and its kind.
-Use the call name exactly as written, including capitals.
+Each result shows the exact call name, its PenguinMod opcode, and its kind. Use the call name exactly as written, including capitals.
 
-`fx catalog` lists built-in blocks. Blocks from an extension in your project
-appear once that extension is loaded, and you can also search them:
+`fx catalog` lists built-in blocks. Blocks from an extension in your project appear once that extension is loaded, and you can also search them:
 
 ```bash
 fx catalog myExtension
 ```
 
-> **Tip:** If you are not sure of a block's name or argument order, search for
-> one word from the block, such as `glide` or `costume`.
+> **Tip:** If you are not sure of a block's name or argument order, search for one word from the block, such as `glide` or `costume`.
 
 ## Blocks that wait and blocks that don't
 
-Some blocks yield: the script pauses at that block, and other scripts keep
-running. Examples include `control.wait`, `motion.glideToXY`,
-`motion.glideTo`, `looks.sayForSecs`, `events.broadcastAndWait`, and
-`control.waitUntil`.
+Some blocks yield: the script pauses at that block, and other scripts keep running. Examples include `control.wait`, `motion.glideToXY`, `motion.glideTo`, `looks.sayForSecs`, `events.broadcastAndWait`, and `control.waitUntil`.
 
-Other blocks finish right away, such as `motion.moveSteps` and
-`looks.say`. In a loop, yielding blocks let PenguinMod update the screen and
-check other scripts. Keep this in mind when you write a [warp function](/language/functions);
-the linter warns if a warp function uses a yielding block (`FX506`).
+Other blocks finish right away, such as `motion.moveSteps` and `looks.say`. In a loop, yielding blocks let PenguinMod update the screen and check other scripts. Keep this in mind when you write a [warp function](/language/functions); the linter warns if a warp function uses a yielding block (`FX506`).
 
 ## Extensions and block names
 
-Blocks from an extension use the extension's ID as their category and the
-block's opcode as the block name. For example, the bundled Pen extension uses
-the category `pen`:
+Blocks from an extension use the extension's ID as their category and the block's opcode as the block name. For example, the bundled Pen extension uses the category `pen`:
 
 ```tfx
 pen.penDown();
@@ -123,8 +101,6 @@ motion.moveSteps(50);
 pen.penUp();
 ```
 
-If a block name is wrong, `fx check` and `fx build` report an unknown block
-error (`FX709`). Check the spelling, the category, and whether the extension is
-loaded.
+If a block name is wrong, `fx check` and `fx build` report an unknown block error (`FX709`). Check the spelling, the category, and whether the extension is loaded.
 
 Next, browse [common blocks](/blocks/common-blocks).

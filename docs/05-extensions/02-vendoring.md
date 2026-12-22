@@ -3,9 +3,7 @@ title: Vendoring extensions
 description: Add, update, verify, and remove vendored extension files with fx vendor.
 ---
 
-Vendoring means keeping a copy of an extension inside your project and
-recording its hash. That makes builds repeatable and offline-friendly: everyone
-who builds the project gets the same extension code.
+Vendoring means keeping a copy of an extension inside your project and recording its hash. That makes builds repeatable and offline-friendly: everyone who builds the project gets the same extension code.
 
 ## Quick start
 
@@ -15,8 +13,7 @@ fx vendor list
 fx vendor verify
 ```
 
-`fx vendor add` copies the extension into `extensions/myExtension.js`, adds it
-under `vendor:` in `fx.yaml`, and writes its hash to `fx.lock`.
+`fx vendor add` copies the extension into `extensions/myExtension.js`, adds it under `vendor:` in `fx.yaml`, and writes its hash to `fx.lock`.
 
 Now use the extension in your code:
 
@@ -49,13 +46,10 @@ fx vendor add ./my-extension.js --name math
 fx vendor add https://example.com/tools.js --name tools
 ```
 
-- The name defaults to the file name without `.js`. Use `--name` to choose a
-  different name. The name becomes the category for the extension's blocks.
-- The file is written to `extensions/<slug>.js` by default. Use `fx.vendorDir` to
-  change the folder.
+- The name defaults to the file name without `.js`. Use `--name` to choose a different name. The name becomes the category for the extension's blocks.
+- The file is written to `extensions/<slug>.js` by default. Use `fx.vendorDir` to change the folder.
 - If the target file already exists, `--force` overwrites it.
-- For a local file, the recorded source is the path you passed. Copy that file
-  into the repository if other people need to build the project.
+- For a local file, the recorded source is the path you passed. Copy that file into the repository if other people need to build the project.
 
 ### Install and update
 
@@ -67,13 +61,9 @@ fx vendor update --dry-run
 
 `install` and `update` look at every entry under `vendor:`:
 
-- For a **remote** entry (`http://` or `https://`), Fx fetches the source,
-  compares its hash with `fx.lock`, and writes the file and lock entry when the
-  content is new or changed.
-- For a **local** entry, Fx only checks whether the vendored file exists and
-  reports it as present or missing. It does not copy local sources for you.
-- For each enabled extension feature (`json` or `temporaryvariables`), `install`
-  also writes its bundled extension file if it is missing.
+- For a **remote** entry (`http://` or `https://`), Fx fetches the source, compares its hash with `fx.lock`, and writes the file and lock entry when the content is new or changed.
+- For a **local** entry, Fx only checks whether the vendored file exists and reports it as present or missing. It does not copy local sources for you.
+- For each enabled extension feature (`json` or `temporaryvariables`), `install` also writes its bundled extension file if it is missing.
 - `--dry-run` reports what would happen without writing files.
 - Missing local files produce a `W_VENDOR_MISSING` warning.
 
@@ -83,10 +73,7 @@ fx vendor update --dry-run
 fx vendor outdated
 ```
 
-`outdated` fetches remote sources and compares them to your locked hashes. It
-never changes files or `fx.lock`. If something changed upstream, it reports a
-warning (`W_VENDOR_OUTDATED`) so you can review the change and run
-`fx vendor update`.
+`outdated` fetches remote sources and compares them to your locked hashes. It never changes files or `fx.lock`. If something changed upstream, it reports a warning (`W_VENDOR_OUTDATED`) so you can review the change and run `fx vendor update`.
 
 ### Verify locked files
 
@@ -94,10 +81,7 @@ warning (`W_VENDOR_OUTDATED`) so you can review the change and run
 fx vendor verify
 ```
 
-`verify` reads `fx.lock` and checks that each file exists and matches its
-recorded SHA-256 hash. If a file was edited, deleted, or replaced, it exits
-with code 1 and reports `E_VENDOR_VERIFY`. That protects you from accidentally
-building with different extension code.
+`verify` reads `fx.lock` and checks that each file exists and matches its recorded SHA-256 hash. If a file was edited, deleted, or replaced, it exits with code 1 and reports `E_VENDOR_VERIFY`. That protects you from accidentally building with different extension code.
 
 ### Remove an extension
 
@@ -105,8 +89,7 @@ building with different extension code.
 fx vendor remove myExtension
 ```
 
-This removes the `vendor` entry, its `fx.lock` entry, and the vendored file.
-Remove calls to the extension's blocks from your code first.
+This removes the `vendor` entry, its `fx.lock` entry, and the vendored file. Remove calls to the extension's blocks from your code first.
 
 ### Migrate old configuration
 
@@ -114,9 +97,7 @@ Remove calls to the extension's blocks from your code first.
 fx vendor migrate
 ```
 
-Use this if you have an older project with vendor or feature config in the old
-layout. It upgrades the config and reports conflicts as warnings. `fx migrate`
-runs the same migration as part of upgrading a whole project.
+Use this if you have an older project with vendor or feature config in the old layout. It upgrades the config and reports conflicts as warnings. `fx migrate` runs the same migration as part of upgrading a whole project.
 
 ## Where vendor settings live
 
@@ -175,16 +156,9 @@ Commit `fx.lock` and the vendored files whenever you want a reproducible build.
 
 ## Common problems
 
-- **A vendored file is edited and check/build complains about a hash:** restore
-  the file, or if the change is intentional, update the lock with
-  `fx vendor update` or re-add it with `fx vendor add --force`. Run
-  `fx vendor verify` to see which files don't match.
-- **`fx vendor add` says the file exists:** pass `--force` to overwrite, or pick
-  a new `--name`.
-- **A remote extension can't be fetched:** check your network and URL. Local
-  or self-hosted files can be added directly from a path.
-- **A check/build says network access is not allowed:** either vendor the
-  extension so a local file is used, or allow network for extension sources in
-  [security settings](/configuration/security).
+- **A vendored file is edited and check/build complains about a hash:** restore the file, or if the change is intentional, update the lock with `fx vendor update` or re-add it with `fx vendor add --force`. Run `fx vendor verify` to see which files don't match.
+- **`fx vendor add` says the file exists:** pass `--force` to overwrite, or pick a new `--name`.
+- **A remote extension can't be fetched:** check your network and URL. Local or self-hosted files can be added directly from a path.
+- **A check/build says network access is not allowed:** either vendor the extension so a local file is used, or allow network for extension sources in [security settings](/configuration/security).
 
 Next, learn about bundled features in [Features](/extensions/features).

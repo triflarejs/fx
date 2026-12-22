@@ -3,13 +3,9 @@ title: Temporary variables
 description: Use thread and runtime variables inside scripts without adding project variables.
 ---
 
-Regular variables belong to a sprite or the stage, appear in PenguinMod's
-variable menus, and stay with the project. Sometimes you just need a quick
-value inside one script: a loop counter, a saved position, or a "have I done
-this yet" flag.
+Regular variables belong to a sprite or the stage, appear in PenguinMod's variable menus, and stay with the project. Sometimes you just need a quick value inside one script: a loop counter, a saved position, or a "have I done this yet" flag.
 
-Temporary variables are declared inside a script or function and never appear
-as normal project variables.
+Temporary variables are declared inside a script or function and never appear as normal project variables.
 
 ## Turn on the feature
 
@@ -25,8 +21,7 @@ fx:
     temporaryvariables: './extensions/fx-tempvars.js'
 ```
 
-Keep the file in your project and run `fx feature update temporaryvariables` if
-you update Fx.
+Keep the file in your project and run `fx feature update temporaryvariables` if you update Fx.
 
 ## Two kinds of temporary variables
 
@@ -51,18 +46,12 @@ when greenFlag {
 ```
 
 - Declare the name without a `$`: `thread let count = 0;`.
-- Read and write it with the matching prefix: `$count` for a thread variable,
-  and `$$name` for a runtime variable.
+- Read and write it with the matching prefix: `$count` for a thread variable, and `$$name` for a runtime variable.
 - Each declaration sets the starting value when that declaration runs.
-- `thread let` gives each clone its own copy, so clones don't overwrite each
-  other's counters.
-- `runtime let` is shared: if two scripts read `$$shared`, they see the same
-  value. It is not saved with the project; it is cleared when the project
-  stops.
+- `thread let` gives each clone its own copy, so clones don't overwrite each other's counters.
+- `runtime let` is shared: if two scripts read `$$shared`, they see the same value. It is not saved with the project; it is cleared when the project stops.
 
-Names for regular variables and lists cannot start with `$` or `$$`; those
-prefixes are reserved for temporary variables. Fx reports an error if a regular
-declaration uses one (`FX214`).
+Names for regular variables and lists cannot start with `$` or `$$`; those prefixes are reserved for temporary variables. Fx reports an error if a regular declaration uses one (`FX214`).
 
 ## What you can do with them
 
@@ -110,24 +99,18 @@ Because temporary variables are not project variables:
 
 - They don't show up in variable menus in the PenguinMod editor.
 - They are not saved in the project file.
-- They use blocks from the `tempvars` extension rather than regular variable
-  blocks.
+- They use blocks from the `tempvars` extension rather than regular variable blocks.
 
-If you need a value to show on stage, be read by tests with
-`state.variable(...)`, or be shared with another sprite in a menu, use a regular
-variable or list instead.
+If you need a value to show on stage, be read by tests with `state.variable(...)`, or be shared with another sprite in a menu, use a regular variable or list instead.
 
 ## Commands and limits
 
-Temporary variables compile to `tempvars.thread`, `tempvars.runtime`, and the
-related blocks. You can browse them with:
+Temporary variables compile to `tempvars.thread`, `tempvars.runtime`, and the related blocks. You can browse them with:
 
 ```bash
 fx catalog tempvars
 ```
 
-A declaration value can be an expression, and you can declare more than one
-temporary variable in the same script. Use each prefix only with the kind that
-declared it: `$name` for `thread let`, `$$name` for `runtime let`.
+A declaration value can be an expression, and you can declare more than one temporary variable in the same script. Use each prefix only with the kind that declared it: `$name` for `thread let`, `$$name` for `runtime let`.
 
 Next, learn about [calling blocks](/blocks/calling-blocks).

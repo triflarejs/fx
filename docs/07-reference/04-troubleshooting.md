@@ -3,9 +3,7 @@ title: Troubleshooting
 description: Fix common errors and understand what Fx diagnostics mean.
 ---
 
-Most Fx errors tell you the file, line, and column, and many include a rule or
-event code such as `FX701` or `E_BUILD`. Start with the message, then check
-this page for the fix.
+Most Fx errors tell you the file, line, and column, and many include a rule or event code such as `FX701` or `E_BUILD`. Start with the message, then check this page for the fix.
 
 ## Read an error first
 
@@ -25,8 +23,7 @@ src/main.tfx:14:9  error FX201: Unknown variable "scroe"
 - `FX201` is a lint rule or error code.
 - The message says what is wrong.
 
-Add `--verbose` for more detail, or `--json` if you are parsing output with
-another tool.
+Add `--verbose` for more detail, or `--json` if you are parsing output with another tool.
 
 ## Project and source problems
 
@@ -54,8 +51,7 @@ another tool.
 
 ### Missing asset (`FX701`)
 
-Fx can't find a costume or sound file. Paths are relative to the `.tfx` file
-that declares them.
+Fx can't find a costume or sound file. Paths are relative to the `.tfx` file that declares them.
 
 ```tfx
 costumes: {
@@ -63,22 +59,17 @@ costumes: {
 };
 ```
 
-From `src/main.tfx`, `../assets/cat.svg` means `assets/cat.svg` at the project
-root. Check the file name, extension, and capitals.
+From `src/main.tfx`, `../assets/cat.svg` means `assets/cat.svg` at the project root. Check the file name, extension, and capitals.
 
-If you just ran `fx sprite add`, remember that decompiled paths use the archive's
-own asset names. Update them to match the files copied into `assets/`.
+If you just ran `fx sprite add`, remember that decompiled paths use the archive's own asset names. Update them to match the files copied into `assets/`.
 
 ### Unsupported asset format (`FX702`)
 
-Use SVG, PNG, or JPG for costumes, and WAV or MP3 for sounds. Other files may
-still be added, but the editor might not show or play them.
+Use SVG, PNG, or JPG for costumes, and WAV or MP3 for sounds. Other files may still be added, but the editor might not show or play them.
 
 ### Unused asset (`FX703`)
 
-A file in `assets/` isn't used by any costume or sound. Reference it or remove
-it. Files used through a sprite or stage count; file names inside JSON are just
-text as far as Fx knows.
+A file in `assets/` isn't used by any costume or sound. Reference it or remove it. Files used through a sprite or stage count; file names inside JSON are just text as far as Fx knows.
 
 ## Configuration problems
 
@@ -106,56 +97,32 @@ text as far as Fx knows.
 
 ## Test and run problems
 
-- **A test fails before any action:** Check the test file rules. Test files can
-  only contain `test` blocks, shared variables and lists, and shared helper
-  functions.
-- **Scripts haven't moved after `start()`:** Call `step()` or `step(n)` to
-  advance frames. Use `broadcastAndWait("name")` for a message whose listeners
-  must finish.
+- **A test fails before any action:** Check the test file rules. Test files can only contain `test` blocks, shared variables and lists, and shared helper functions.
+- **Scripts haven't moved after `start()`:** Call `step()` or `step(n)` to advance frames. Use `broadcastAndWait("name")` for a message whose listeners must finish.
 - **A key press does nothing:** Call `keyDown(" ")` for space, `keyDown("ArrowUp")` for the up arrow, or `keyDown("a")` for a letter. Step frames, then call `keyUp` with the same string. Test actions use keyboard key strings, not block menu names.
-- **A function can't be found:** Call `Sprite.fn()` or `Stage.fn()`. Bare
-  `fn()` works only when exactly one target declares that function.
-- **A test times out:** Increase `--timeout`, and check for a loop that never
-  ends or a `waitUntil` that never becomes true.
-- **JSON variable reads as text:** JSON values are stored as JSON text in a
-  variable. Use `json.get` in a project function, or compare the JSON text.
-- **`fx run` can't find `main`:** Add exactly one `function main()` across your
-  run files. It takes no parameters.
-- **`run.prompt` fails without a terminal:** Pipe answers into standard input,
-  for example `printf 'Alice\n' | fx run`, or pass a prompt value through the
-  runtime API.
-- **`run.stop()` doesn't stop the rest of the function:** Use `return;` to
-  leave immediately.
+- **A function can't be found:** Call `Sprite.fn()` or `Stage.fn()`. Bare `fn()` works only when exactly one target declares that function.
+- **A test times out:** Increase `--timeout`, and check for a loop that never ends or a `waitUntil` that never becomes true.
+- **JSON variable reads as text:** JSON values are stored as JSON text in a variable. Use `json.get` in a project function, or compare the JSON text.
+- **`fx run` can't find `main`:** Add exactly one `function main()` across your run files. It takes no parameters.
+- **`run.prompt` fails without a terminal:** Pipe answers into standard input, for example `printf 'Alice\n' | fx run`, or pass a prompt value through the runtime API.
+- **`run.stop()` doesn't stop the rest of the function:** Use `return;` to leave immediately.
 - **Async extension work doesn't finish in tests:** Try `fx test --slow`.
-- **Random results differ between runs:** Pass `--seed <number>` to make
-  `operators.random` repeatable.
+- **Random results differ between runs:** Pass `--seed <number>` to make `operators.random` repeatable.
 
 ## Preview problems
 
-- **Port 3000 is busy:** Fx tries the next 20 ports automatically and prints
-  the address it actually uses. Use `--strict-port` to make a busy port an
-  error, or `--port 4000` to choose another.
-- **The editor can't load the project:** Keep the terminal running, open the
-  exact URL printed by `fx open` or `fx dev`, and check that a firewall isn't
-  blocking the local port.
-- **Other devices can't reach the preview:** Use `fx dev --lan` (or
-  `fx open --lan`). Only use it on networks you trust.
-- **Changes don't show up in `fx open`:** `fx open` builds once. Use `fx dev`
-  for automatic rebuilds on save, then reload the project in the editor.
+- **Port 3000 is busy:** Fx tries the next 20 ports automatically and prints the address it actually uses. Use `--strict-port` to make a busy port an error, or `--port 4000` to choose another.
+- **The editor can't load the project:** Keep the terminal running, open the exact URL printed by `fx open` or `fx dev`, and check that a firewall isn't blocking the local port.
+- **Other devices can't reach the preview:** Use `fx dev --lan` (or `fx open --lan`). Only use it on networks you trust.
+- **Changes don't show up in `fx open`:** `fx open` builds once. Use `fx dev` for automatic rebuilds on save, then reload the project in the editor.
 
 ## Build and package problems
 
-- **`fx build src/main.tfx` ignores my other files:** Passing a file builds only
-  that file. Run `fx build` with no file argument from the project folder.
-- **`fx package --target none` writes nothing:** That is what `none` means: it
-  validates/builds for packaging without writing a file.
-- **A decompiled project can't find its assets:** `fx decompile` does not
-  extract assets. Unpack the archive, copy files into your project, and fix the
-  paths. See [Decompiling](/tools/decompiling).
-- **A decompiled file uses `json.*` but JSON isn't enabled:** Run
-  `fx feature enable json`.
-- **Old decompiled settings are ignored:** Archive settings are written as a
-  comment in the source; copy them into `fx.yaml` by hand.
+- **`fx build src/main.tfx` ignores my other files:** Passing a file builds only that file. Run `fx build` with no file argument from the project folder.
+- **`fx package --target none` writes nothing:** That is what `none` means: it validates/builds for packaging without writing a file.
+- **A decompiled project can't find its assets:** `fx decompile` does not extract assets. Unpack the archive, copy files into your project, and fix the paths. See [Decompiling](/tools/decompiling).
+- **A decompiled file uses `json.*` but JSON isn't enabled:** Run `fx feature enable json`.
+- **Old decompiled settings are ignored:** Archive settings are written as a comment in the source; copy them into `fx.yaml` by hand.
 
 ## Launcher and install problems
 
@@ -174,15 +141,12 @@ text as far as Fx knows.
 | `FX_E_MANIFEST`                                            | Check your network, proxy, and release URL. The manifest must use HTTPS (HTTP is allowed for localhost). |
 | Checksum mismatch or network error during `fx self update` | Try again, or point `fx self config set release-url <url>` at a reachable mirror.                        |
 
-For the full launcher behavior, see
-[Versions and the launcher](/reference/version-manager).
+For the full launcher behavior, see [Versions and the launcher](/reference/version-manager).
 
 ## Still stuck?
 
-1. Run `fx check` and read the first error only. Fixing one error often removes
-   several later ones.
+1. Run `fx check` and read the first error only. Fixing one error often removes several later ones.
 2. Run `fx fmt` and `fx lint --fix` to clean up easy problems.
-3. Reduce the problem: comment out scripts or copy a small example into a new
-   project made with `fx init`.
+3. Reduce the problem: comment out scripts or copy a small example into a new project made with `fx init`.
 4. Check the command options with `fx <command> --help`.
 5. Use `--verbose` to see more detail about what Fx tried.

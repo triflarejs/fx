@@ -3,10 +3,7 @@ title: Versions and the launcher
 description: Install several Fx versions, pin a version per project, and manage the launcher with fx self.
 ---
 
-The `fx` command is a small launcher. It picks an Fx version for the current
-command, starts that version, and can download new versions for you. On Linux it
-detects the C library and uses `linux-x64-musl` or `linux-arm64-musl` on musl
-systems such as Alpine.
+The `fx` command is a small launcher. It picks an Fx version for the current command, starts that version, and can download new versions for you. On Linux it detects the C library and uses `linux-x64-musl` or `linux-arm64-musl` on musl systems such as Alpine.
 
 ## Install and list versions
 
@@ -19,13 +16,10 @@ fx self list
 - `--default` makes the version the default for folders without a version pin.
 - `--force` installs again even if the version is already present.
 - `fx self uninstall 3.1.0` removes an installed version.
-- `fx self default` shows the default version; `fx self default 3.1.0` sets it;
-  `fx self default --clear` removes it.
-- `fx self update` installs the latest release; add `--default` to make it the
-  default too.
+- `fx self default` shows the default version; `fx self default 3.1.0` sets it; `fx self default --clear` removes it.
+- `fx self update` installs the latest release; add `--default` to make it the default too.
 
-Only Fx 3 and newer versions are supported by this launcher. Fx 1 and Fx 2
-versions are rejected with `FX_E_UNSUPPORTED`.
+Only Fx 3 and newer versions are supported by this launcher. Fx 1 and Fx 2 versions are rejected with `FX_E_UNSUPPORTED`.
 
 ## Where files are stored
 
@@ -65,8 +59,7 @@ fx --fx-version 3.0.0 build
 fx +3.0.0 build
 ```
 
-The launcher downloads and installs `3.0.0` if needed, then runs `build`.
-`--fx-version=latest` or `+latest` uses the latest release.
+The launcher downloads and installs `3.0.0` if needed, then runs `build`. `--fx-version=latest` or `+latest` uses the latest release.
 
 ### Pin a version in a project
 
@@ -84,12 +77,9 @@ fx:
   version: '^3.0.0'
 ```
 
-`latest` is not allowed as a project pin (`FX_E_PIN_LATEST`). If the version
-matching the pin isn't installed, install it with `fx self install` or use an
-explicit `--fx-version` to let the launcher fetch it.
+`latest` is not allowed as a project pin (`FX_E_PIN_LATEST`). If the version matching the pin isn't installed, install it with `fx self install` or use an explicit `--fx-version` to let the launcher fetch it.
 
-The launcher reads the nearest `fx.yaml` or `fx.yml` from the current folder
-upward, so running `fx build` inside `src/` still finds the project pin.
+The launcher reads the nearest `fx.yaml` or `fx.yml` from the current folder upward, so running `fx build` inside `src/` still finds the project pin.
 
 ### Pick a version in the shell
 
@@ -98,8 +88,7 @@ FX_VERSION=3.0.0 fx build
 FX_VERSION=latest fx test
 ```
 
-`FX_VERSION` overrides project pins and the default version, but does not
-auto-install a missing version.
+`FX_VERSION` overrides project pins and the default version, but does not auto-install a missing version.
 
 ## Environment variables
 
@@ -114,8 +103,7 @@ auto-install a missing version.
 
 ## Release manifest and verification
 
-The launcher reads a release manifest from `<release-url>/manifest.json` to
-find downloads. The default release URL is:
+The launcher reads a release manifest from `<release-url>/manifest.json` to find downloads. The default release URL is:
 
 ```text
 https://github.com/triflarejs/fx/releases/download/manifest
@@ -128,11 +116,9 @@ fx self config get
 fx self config set release-url https://releases.example.com/fx
 ```
 
-The release URL must use HTTPS. HTTP is allowed only for localhost development
-servers. `file:` URLs are allowed only when `FX_ALLOW_FILE_URL=1`.
+The release URL must use HTTPS. HTTP is allowed only for localhost development servers. `file:` URLs are allowed only when `FX_ALLOW_FILE_URL=1`.
 
-Every release download is checked against the SHA-256 checksum in the manifest
-before it is installed. Releases marked yanked are refused.
+Every release download is checked against the SHA-256 checksum in the manifest before it is installed. Releases marked yanked are refused.
 
 ## Launcher maintenance
 
