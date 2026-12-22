@@ -27,6 +27,7 @@ import {
   replaceBinLauncher,
   rollbackBinLauncher,
   storePaths,
+  trimTrailingSlashes,
   versionDir,
   writeConfig,
 } from './store.ts';
@@ -456,9 +457,10 @@ export async function runSelf(argv: readonly string[], options: SelfOptions = {}
         }
         if (!valid) throw new LauncherError('FX_E_BAD_VERSION', `Invalid release URL: ${url}.`, 2);
         const config = readConfig(home);
-        writeConfig(home, { ...config, releaseUrl: url.replace(/\/+$/, '') });
-        reporter.log.ok(`Release URL set to ${url.replace(/\/+$/, '')}.`, {
-          meta: { releaseUrl: url.replace(/\/+$/, '') },
+        const releaseUrl = trimTrailingSlashes(url);
+        writeConfig(home, { ...config, releaseUrl });
+        reporter.log.ok(`Release URL set to ${releaseUrl}.`, {
+          meta: { releaseUrl },
         });
         return 0;
       }

@@ -131,14 +131,20 @@ export function writeConfig(home: string, config: StoreConfig): void {
   atomicWriteFile(storePaths(home).config, `${JSON.stringify(config, null, 2)}\n`);
 }
 
+export function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end -= 1;
+  return value.slice(0, end);
+}
+
 export function releaseUrlFor(home: string, env: NodeJS.ProcessEnv = process.env): string {
   const fromEnv = env['FX_RELEASE_URL'];
-  if (typeof fromEnv === 'string' && fromEnv.trim() !== '') return fromEnv.trim().replace(/\/+$/, '');
+  if (typeof fromEnv === 'string' && fromEnv.trim() !== '') return trimTrailingSlashes(fromEnv.trim());
   const config = readConfig(home);
-  if (config.releaseUrl !== undefined) return config.releaseUrl.replace(/\/+$/, '');
+  if (config.releaseUrl !== undefined) return trimTrailingSlashes(config.releaseUrl);
   const base = defaultReleaseUrl();
   if (base === '') throw new LauncherError('FX_E_NO_RELEASE_URL', 'No release URL configured.');
-  return base.replace(/\/+$/, '');
+  return trimTrailingSlashes(base);
 }
 
 export function versionDir(home: string, version: string): string {

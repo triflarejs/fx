@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { defineCommand } from '@triflarejs/libconsole';
@@ -199,13 +199,21 @@ async function resolveLegacySource(
       };
     }
   }
-  if (existsSync(absolute) && statSync(absolute).isFile()) {
-    return {
-      bytes: new Uint8Array(readFileSync(absolute)),
-      sourceForVendor: source,
-      local: true,
-      virtualSource: null,
-    };
+  let fd: number | null = null;
+  try {
+    fd = openSync(absolute, 'r');
+    if (fstatSync(fd).isFile()) {
+      return {
+        bytes: new Uint8Array(readFileSync(fd)),
+        sourceForVendor: source,
+        local: true,
+        virtualSource: null,
+      };
+    }
+  } catch {
+    // Fall through to the not-found error below.
+  } finally {
+    if (fd !== null) closeSync(fd);
   }
   throw new Error(`file not found: ${source}`);
 }

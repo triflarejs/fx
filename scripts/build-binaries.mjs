@@ -114,7 +114,6 @@ async function prepareNodeBase(name) {
   if (existsSync(binary)) return binary;
   rmSync(cacheDir, { recursive: true, force: true });
   mkdirSync(cacheDir, { recursive: true });
-  const archive = path.join(cacheDir, spec.filename);
   const url = `${NODE_BASE_ROOT}/${spec.filename}`;
   console.log(`downloading ${url}`);
   const response = await fetch(url);
@@ -122,11 +121,12 @@ async function prepareNodeBase(name) {
   const bytes = new Uint8Array(await response.arrayBuffer());
   const digest = createHash('sha256').update(bytes).digest('hex');
   if (digest !== spec.sha256) throw new Error(`Checksum mismatch for ${spec.filename}.`);
-  writeFileSync(archive, bytes);
-  const extracted = spawnSync('tar', ['-xzf', archive, '-C', cacheDir], { stdio: 'inherit' });
+  const extracted = spawnSync('tar', ['-xzf', '-', '-C', cacheDir], {
+    input: bytes,
+    stdio: ['pipe', 'inherit', 'inherit'],
+  });
   if (extracted.error) throw new Error(`Could not extract ${spec.filename}: ${extracted.error.message}`);
   if (extracted.status !== 0) throw new Error(`Could not extract ${spec.filename}.`);
-  rmSync(archive, { force: true });
   if (!existsSync(binary)) throw new Error(`Node base was not extracted: ${binary}`);
   return binary;
 }

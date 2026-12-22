@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import semver from 'semver';
 
 import { LauncherError } from './errors.ts';
+import { trimTrailingSlashes } from './store.ts';
 import type { Target } from './target.ts';
 import { isSupportedExactVersion, isSupportedVersionValue, unsupportedVersionError } from './version.ts';
 
@@ -145,7 +146,7 @@ export async function fetchBytes(rawUrl: string, options: FetchOptions = {}): Pr
 }
 
 export function manifestUrlFor(releaseUrl: string): string {
-  return `${releaseUrl.replace(/\/+$/, '')}/manifest.json`;
+  return `${trimTrailingSlashes(releaseUrl)}/manifest.json`;
 }
 
 export function parseManifest(raw: string, source: string): ReleaseManifest {

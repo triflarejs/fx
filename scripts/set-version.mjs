@@ -4,7 +4,7 @@
 // prepare step because the package is not published to npm.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,8 +16,14 @@ if (!version || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/u.test(version)) {
 }
 
 function updateJson(file, mutate) {
-  if (!existsSync(file)) return;
-  const data = JSON.parse(readFileSync(file, 'utf8'));
+  let text;
+  try {
+    text = readFileSync(file, 'utf8');
+  } catch (error) {
+    if (error?.code === 'ENOENT') return;
+    throw error;
+  }
+  const data = JSON.parse(text);
   mutate(data);
   writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 }
@@ -31,11 +37,16 @@ updateJson(path.join(root, 'package-lock.json'), (data) => {
 });
 
 const productFile = path.join(root, 'product.yaml');
-if (existsSync(productFile)) {
-  const text = readFileSync(productFile, 'utf8');
-  const next = /^version:\s*.*$/mu.test(text)
-    ? text.replace(/^version:\s*.*$/mu, `version: ${version}`)
-    : `${text.trimEnd()}\nversion: ${version}\n`;
+let productText = null;
+try {
+  productText = readFileSync(productFile, 'utf8');
+} catch (error) {
+  if (error?.code !== 'ENOENT') throw error;
+}
+if (productText !== null) {
+  const next = /^version:\s*.*$/mu.test(productText)
+    ? productText.replace(/^version:\s*.*$/mu, `version: ${version}`)
+    : `${productText.trimEnd()}\nversion: ${version}\n`;
   writeFileSync(productFile, next);
 }
 
