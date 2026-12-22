@@ -11,6 +11,8 @@ lerna-debug.log*
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Runtime data
+/build/sea/
+/dist-binaries/
 pids
 *.pid
 *.seed
@@ -147,3 +149,7 @@ vite.config.ts.timestamp-*
 
 # Rstack CLI cache and hooks
 .rstack/
+
+# PowerDocs
+site-dist/
+.powerdocs/

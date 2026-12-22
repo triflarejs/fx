@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "latest": "3.0.0",
+  "releases": [
+    {
+      "version": "3.0.0",
+      "channel": "latest",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "yanked": false,
+      "assets": {
+        "linux-x64": {
+          "url": "releases/3.0.0/fx-3.0.0-linux-x64",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": 1
+        }
+      },
+      "futureField": { "ignored": true }
+    },
+    {
+      "version": "2.9.0-beta.1",
+      "channel": "beta",
+      "publishedAt": "2026-12-01T00:00:00.000Z",
+      "yanked": false,
+      "assets": {}
+    },
+    {
+      "version": "2.8.0",
+      "channel": "latest",
+      "publishedAt": "2026-11-01T00:00:00.000Z",
+      "yanked": true,
+      "assets": {}
+    }
+  ]
+}

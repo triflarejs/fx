@@ -1,25 +1,31 @@
 {
-  "name": "{{name}}",
-  "version": "0.0.0",
-  "description": "{{description}}",
+  "name": "@triflarejs/fx",
+  "version": "3.0.0-alpha.1",
+  "description": "Text-based language and toolchain for building PenguinMod projects.",
   "keywords": [
-    "typescript",
-    "node",
-    "library",
-    "esm"
+    "triflare",
+    "fx",
+    "penguinmod",
+    "scratch",
+    "compiler",
+    "cli"
   ],
   "repository": {
     "type": "git",
-    "url": "{{repo_url}}.git"
+    "url": "https://github.com/triflarejs/fx.git"
   },
   "license": "Apache-2.0",
   "author": "Triflare",
+  "private": true,
   "type": "module",
   "engines": {
     "node": ">=26.13.0"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "fx": "./dist/main.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -29,28 +35,51 @@
   },
   "files": [
     "dist",
+    "product.yaml",
     "README.md",
     "LICENSE"
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "npm run build:product && tsc -p tsconfig.build.json",
+    "build:product": "node scripts/build-product.mjs",
+    "build:binaries": "node scripts/build-binaries.mjs",
+    "build:manifest": "node scripts/build-manifest.mjs",
+    "build:sea": "node scripts/build-binaries.mjs",
     "prepublishOnly": "npm run check && npm test && npm run build",
     "typecheck": "tsc -p tsconfig.json",
     "test": "rs test",
     "lint": "rs lint",
     "format": "rs fmt",
     "format:check": "rs fmt --check",
-    "check": "rs check --type-check"
+    "check": "rs check --type-check",
+    "docs:dev": "powerdocs dev",
+    "docs:build": "powerdocs build",
+    "docs:check": "powerdocs check"
+  },
+  "dependencies": {
+    "@triflarejs/fx-core": "1.1.0",
+    "@triflarejs/libconsole": "1.1.0",
+    "@triflarejs/libproduct": "1.0.0",
+    "js-yaml": "^5.6.1",
+    "jszip": "^3.10.2",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
+    "@rspack/core": "^2.3.7",
     "@semantic-release/changelog": "^8.0.0",
+    "@semantic-release/exec": "^8.0.1",
     "@semantic-release/git": "^12.0.0",
-    "@semantic-release/github": "^13.0.0",
+    "@semantic-release/github": "^13.0.2",
+    "@triflarejs/powerdocs": "^1.1.0",
     "@types/node": "^26.6.12",
+    "@types/semver": "^7.8.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
     "rstack": "^0.10.2",
-    "semantic-release": "^26.0.2",
-    "typescript": "^7.0.2"
+    "semantic-release": "^26.0.3",
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "@rstackjs/cli-win32-ia32-msvc": "0.10.2"
