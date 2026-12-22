@@ -1,0 +1,39 @@
+$schema: https://raw.githubusercontent.com/triflarejs/powerdocs/alpha/schema.json
+
+content:
+  dir: docs
+
+output:
+  dir: site-dist
+  basePath: /fx
+
+site:
+  url: https://triflarejs.github.io
+  nav: []
+  editLink: https://github.com/triflarejs/fx/edit/alpha/docs/{path}
+versions:
+  enabled: true
+  granularity: major
+  limit: 3
+product:
+  name: Triflare Fx
+  version: '3.0.0'
+  tagline: Write PenguinMod projects as text, then build, test, and share them.
+  author: Triflare
+  homepage: https://github.com/triflarejs/fx
+  colors:
+    primary: '#65A30D'
+    secondary: '#8BC933'
+    tertiary: '#4D7C0F'
+
+theme:
+  mode: system
+
+search:
+  enabled: true
+
+markdown:
+  codeTheme: github-light
+
+check:
+  brokenLinks: error
