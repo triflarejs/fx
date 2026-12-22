@@ -15,6 +15,9 @@ versions:
   enabled: true
   granularity: major
   limit: 3
+  # v2.0.0 is the Fx 2 baseline tag and has no docs folder.
+  exclude:
+    - '2'
 product:
   name: Triflare Fx
   version: '3.0.0'
