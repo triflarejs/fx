@@ -1,3 +1,9 @@
+# [3.0.0-alpha.1](https://github.com/triflarejs/fx/compare/v2.0.0...v3.0.0-alpha.1) (2026-12-22)
+
+### Features
+
+* initialize fx ([a2ddea8](https://github.com/triflarejs/fx/commit/a2ddea8220cf89379c126a81deb082f74bd3560cc906d74e47cd8edcca2e1249))
+
 # 1.0.0 (2026-12-22)
 
 ### Features
