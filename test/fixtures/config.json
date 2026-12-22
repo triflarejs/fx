@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "default": "3.0.0",
+  "releaseUrl": "https://github.com/triflarejs/fx/releases/download/manifest",
+  "unknownField": "ignored"
+}
