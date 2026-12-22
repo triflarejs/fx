@@ -43,6 +43,10 @@ jobs:
       issues: write
       pull-requests: write
       id-token: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      channel: ${{ steps.release.outputs.channel }}
+      skip: ${{ steps.release.outputs.skip }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -69,10 +73,159 @@ jobs:
           fi
 
       - name: Release
+        id: release
         if: steps.placeholders.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        run: node scripts/release.mjs
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          before="$(git tag --list 'v*' --sort=-v:refname | head -n 1 || true)"
+          node scripts/release.mjs
+          git fetch --tags --force
+          after="$(git tag --list 'v*' --sort=-v:refname | head -n 1 || true)"
+          case "$GITHUB_REF_NAME" in
+            latest|beta|alpha) channel="$GITHUB_REF_NAME" ;;
+            *) channel="latest" ;;
+          esac
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          if [ -z "$after" ] || [ "$before" = "$after" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::No new Fx release was created."
+          else
+            echo "version=${after#v}" >> "$GITHUB_OUTPUT"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Preparing Fx ${after#v} ($channel)."
+          fi
+
+  build:
+    needs: release
+    if: needs.release.outputs.skip != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            target: linux-x64
+          - runner: ubuntu-latest
+            target: linux-x64-musl
+            musl: true
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64-musl
+            musl: true
+          - runner: macos-15-intel
+            target: darwin-x64
+          - runner: macos-latest
+            target: darwin-arm64
+          - runner: windows-latest
+            target: win32-x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ needs.release.outputs.version }}
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: Set up Node.js
+        if: ${{ !matrix.musl }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+
+      - name: Install dependencies
+        if: ${{ !matrix.musl }}
+        run: npm ci
+
+      - name: Build
+        if: ${{ !matrix.musl }}
+        run: npm run build
+
+      - name: Build binary
+        if: ${{ !matrix.musl }}
+        run: node scripts/build-binaries.mjs --target ${{ matrix.target }} --out dist-binaries
+
+      - name: Build binary in Alpine
+        if: ${{ matrix.musl }}
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -e TARGET \
+            -v "$PWD:/src" \
+            -w /src \
+            alpine:3.25 sh -euc '
+              apk add --no-cache nodejs npm ca-certificates tar >/dev/null
+              npm ci
+              npm run build
+              node scripts/build-binaries.mjs --target "$TARGET" --out dist-binaries
+            '
+
+      - name: Upload binary to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          ext=""
+          if [ "$TARGET" = "win32-x64" ]; then ext=".exe"; fi
+          gh release upload "v${VERSION}" "dist-binaries/fx-${VERSION}-${TARGET}${ext}" --clobber
+
+  manifest:
+    needs: [release, build]
+    if: needs.release.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ needs.release.outputs.version }}
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build rolling manifest and update it last
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+          CHANNEL: ${{ needs.release.outputs.channel }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist-binaries previous
+          gh release download "v${VERSION}" --dir dist-binaries --pattern 'fx-*' --clobber
+          if ! gh release download manifest --pattern manifest.json --dir previous --clobber 2>/dev/null; then
+            echo "::notice::No previous rolling manifest; starting a new one."
+          fi
+          previous_arg=""
+          if [ -f previous/manifest.json ]; then previous_arg="--previous previous/manifest.json"; fi
+          node scripts/build-manifest.mjs \
+            --version "$VERSION" \
+            --channel "$CHANNEL" \
+            --assets dist-binaries \
+            --out dist-binaries/manifest.json \
+            $previous_arg
+          if ! gh release view manifest >/dev/null 2>&1; then
+            gh release create manifest \
+              --prerelease \
+              --title "Triflare Fx release manifest" \
+              --notes "Rolling release manifest for Triflare Fx. Updated after every release." \
+              --target "${{ github.sha }}"
+          fi
+          gh release upload manifest dist-binaries/manifest.json --clobber
 
   sync-down:
     needs: release

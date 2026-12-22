@@ -1,0 +1,74 @@
+---
+title: Triflare Fx 3
+description: Write PenguinMod projects as text, then build, test, and share them.
+---
+
+import { Card, Cards } from '@triflarejs/powerdocs/theme/components/mdx';
+
+Triflare Fx 3 is a text-based language and toolchain for building PenguinMod
+projects. Instead of clicking blocks together, you write `.tfx` files, and Fx
+turns them into a `.pmp` project you can open in the PenguinMod editor.
+
+You still get the blocks you know from PenguinMod. Fx just lets you keep your
+project in readable files you can edit in any text editor, review with Git, and
+test from the terminal.
+
+```tfx
+let score = 0;
+
+sprite "Cat" {
+    costumes: {
+        cat: "../assets/cat.svg"
+    };
+
+    when greenFlag {
+        motion.goToXY(0, 0);
+    }
+
+    when keyPressed("space") {
+        score += 1;
+        looks.sayForSecs(operators.join("Score: ", score), 1);
+    }
+}
+```
+
+<Cards>
+  <Card title="Install Fx" href="/getting-started/installation">
+    Set up the `fx` command on Linux, macOS, or Windows.
+  </Card>
+  <Card title="Your first project" href="/getting-started/first-project">
+    Create a project, build it, and open it in PenguinMod.
+  </Card>
+  <Card title="Learn the language" href="/language/language-basics">
+    Start with the basics, then work through sprites, variables, events, and functions.
+  </Card>
+  <Card title="Browse common blocks" href="/blocks/common-blocks">
+    Find the block names for motion, looks, sound, sensing, and more.
+  </Card>
+  <Card title="Test and run projects" href="/tools/testing">
+    Check your logic without opening the editor, every time you save.
+  </Card>
+  <Card title="Command reference" href="/reference/commands">
+    Every command, option, and default in one place.
+  </Card>
+</Cards>
+
+## Why Fx?
+
+- **Readable projects.** A sprite, its costumes, and its scripts live in a file
+  you can read from top to bottom.
+- **Tools that help.** Format, lint, check, test, and run your project from the
+  terminal.
+- **One file to share.** `fx build` writes a `.pmp` archive you can load in the
+  PenguinMod editor.
+- **Extensions included.** Vendor extensions into your project so builds are
+  repeatable and work offline.
+
+## Where to go next
+
+1. [Install Triflare Fx](/getting-started/installation).
+2. [Create your first project](/getting-started/first-project).
+3. Read [Language basics](/language/language-basics) and keep
+   [Common blocks](/blocks/common-blocks) nearby.
+4. Try [testing](/tools/testing), [formatting](/tools/formatting), and
+   [linting](/tools/linting) as your project grows.
