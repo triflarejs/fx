@@ -2,14 +2,20 @@
   "branches": ["latest", { "name": "beta", "prerelease": true }, { "name": "alpha", "prerelease": true }],
   "plugins": [
     "@semantic-release/commit-analyzer",
+    "./scripts/semantic-release-fx3.mjs",
     "@semantic-release/release-notes-generator",
     "@semantic-release/changelog",
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "node scripts/set-version.mjs ${nextRelease.version}"
+      }
+    ],
     "@semantic-release/github",
-    "@semantic-release/npm",
     [
       "@semantic-release/git",
       {
-        "assets": ["CHANGELOG.md", "package.json", "package-lock.json"]
+        "assets": ["CHANGELOG.md", "package.json", "package-lock.json", "product.yaml", "src/generated/product.ts"]
       }
     ]
   ]
