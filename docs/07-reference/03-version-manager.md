@@ -18,6 +18,8 @@ fx self list
 - `fx self uninstall 3.1.0` removes an installed version.
 - `fx self default` shows the default version; `fx self default 3.1.0` sets it; `fx self default --clear` removes it.
 - `fx self update` installs the latest release; add `--default` to make it the default too.
+- Channels select the newest release for a channel: `fx self install dev`, `fx self install alpha`, `fx self update --channel dev`. A channel is also a valid version selector in `--fx-version`, `FX_VERSION`, and `fx.version` (`latest` is not allowed as a project pin).
+- `fx self install --dev <path>` copies a local dev build into the store. `fx self link [path]` links a working-tree binary instead, so later rebuilds run without reinstalling. Both create a semver dev version such as `3.0.0-dev` or `3.0.0-dev.<commit>`. Add `--default` to make it the default.
 
 Only Fx 3 and newer versions are supported by this launcher. Fx 1 and Fx 2 versions are rejected with `FX_E_UNSUPPORTED`.
 
@@ -59,7 +61,7 @@ fx --fx-version 3.0.0 build
 fx +3.0.0 build
 ```
 
-The launcher downloads and installs `3.0.0` if needed, then runs `build`. `--fx-version=latest` or `+latest` uses the latest release.
+The launcher downloads and installs `3.0.0` if needed, then runs `build`. `--fx-version=latest` or `+latest` uses the latest release. Channel selectors such as `--fx-version dev` or `+dev` install the newest release on that channel if needed.
 
 ### Pin a version in a project
 
@@ -77,7 +79,7 @@ fx:
   version: '^3.0.0'
 ```
 
-`latest` is not allowed as a project pin (`FX_E_PIN_LATEST`). If the version matching the pin isn't installed, install it with `fx self install` or use an explicit `--fx-version` to let the launcher fetch it.
+`latest` is not allowed as a project pin (`FX_E_PIN_LATEST`). `dev`, `alpha`, and `beta` channel pins are allowed but must already be installed or resolved from the manifest. If the version matching the pin isn't installed, install it with `fx self install` or use an explicit `--fx-version` to let the launcher fetch it.
 
 The launcher reads the nearest `fx.yaml` or `fx.yml` from the current folder upward, so running `fx build` inside `src/` still finds the project pin.
 
@@ -86,9 +88,23 @@ The launcher reads the nearest `fx.yaml` or `fx.yml` from the current folder upw
 ```bash
 FX_VERSION=3.0.0 fx build
 FX_VERSION=latest fx test
+FX_VERSION=dev fx test
 ```
 
 `FX_VERSION` overrides project pins and the default version, but does not auto-install a missing version.
+
+### Use a local dev build while coding Fx
+
+Build Fx from source, then link the binary once:
+
+```bash
+npm run build
+npm run build:binaries
+fx self link ./dist-binaries/fx-3.0.0-linux-x64 --default
+fx self link ./dist/main.js
+```
+
+`fx self link` without a path looks for a built binary in `dist-binaries/`, `build/`, or `dist/main.js` in the current folder. The launcher runs the linked path directly, so each rebuild is picked up on the next `fx` command. Use `fx self install --dev <path>` instead to keep a fixed copy in the store. Local dev versions are marked as dev in `fx self list`, and `fx self uninstall <dev-version>` removes them without touching your source build.
 
 ## Environment variables
 
@@ -100,6 +116,7 @@ FX_VERSION=latest fx test
 | `FX_ALLOW_FILE_URL` | Set to `1` to allow a `file:` manifest URL for local testing.                                               |
 | `FX_NO_PROMPT`      | Set to `1` to disable the first-run install prompt. With no version selected, fails with `FX_E_NO_VERSION`. |
 | `FX_FORCE_LAUNCHER` | Set to `1` so `fx self` runs in the current launcher instead of forwarding to the launcher in `~/.fx/bin`.  |
+| `FX_NO_SPINNER`     | Set to `1` to turn off the download spinner in `install.sh`.                                                |
 
 ## Release manifest and verification
 
@@ -118,7 +135,7 @@ fx self config set release-url https://releases.example.com/fx
 
 The release URL must use HTTPS. HTTP is allowed only for localhost development servers. `file:` URLs are allowed only when `FX_ALLOW_FILE_URL=1`.
 
-Every release download is checked against the SHA-256 checksum in the manifest before it is installed. Releases marked yanked are refused.
+Every release download is checked against the SHA-256 checksum in the manifest before it is installed. Releases marked yanked are refused. The manifest `channel` field controls channel selectors: `dev`, `alpha`, `beta`, and `latest`. The launcher shows a spinner on a terminal while it downloads Fx.
 
 ## Launcher maintenance
 
@@ -134,11 +151,11 @@ Launcher errors start with `FX_E_`. The most common ones:
 | Code                 | Meaning                                                                       |
 | -------------------- | ----------------------------------------------------------------------------- |
 | `FX_E_NOT_INSTALLED` | The selected version is not installed. Install it or use an explicit version. |
-| `FX_E_NO_MATCH`      | No release matches the version or range.                                      |
+| `FX_E_NO_MATCH`      | No release matches the version, range, or channel.                            |
 | `FX_E_NO_VERSION`    | No version could be selected (no pin, no default, and prompting is off).      |
 | `FX_E_BAD_VERSION`   | The version string or range is not valid.                                     |
 | `FX_E_BAD_PIN`       | `fx.version` in the project config is not valid.                              |
-| `FX_E_PIN_LATEST`    | `fx.version` is set to `latest`; use an exact version or range instead.       |
+| `FX_E_PIN_LATEST`    | `fx.version` is set to `latest`; use an exact version, range, or channel.     |
 | `FX_E_YANKED`        | The selected release was withdrawn. Pick another version.                     |
 | `FX_E_CHECKSUM`      | A downloaded file did not match its checksum. The install was stopped.        |
 | `FX_E_MANIFEST`      | The release manifest could not be fetched or was invalid.                     |

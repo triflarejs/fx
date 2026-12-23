@@ -47,7 +47,7 @@ These options work before or after the command name.
 | `open [input]`        | `o`        | Build once and open in the PenguinMod editor.                   |
 | `package [input]`     | `pack`     | Create a shareable zip or HTML page.                            |
 | `decompile <archive>` | —          | Convert a `.pmp` or `.sb3` archive into a `.tfx` file.          |
-| `catalog [query]`     | `blocks`   | Search the built-in block catalog.                              |
+| `catalog [query]`     | `blocks`   | Search core blocks and your project's extension blocks.         |
 | `vendor [action]`     | —          | Manage vendored extensions.                                     |
 | `sprite [action]`     | —          | List, add, build, or remove sprites.                            |
 | `feature [action]`    | `features` | List, enable, disable, update, or migrate features.             |
@@ -55,7 +55,7 @@ These options work before or after the command name.
 | `completion <shell>`  | —          | Print a shell completion script.                                |
 | `self <command>`      | —          | Manage installed Fx versions and the launcher.                  |
 
-`-c`, `--config <path>` is available on every project command (`dev`, `build`, `check`, `lint`, `fmt`, `test`, `run`, `open`, `package`, `vendor`, `sprite`, `feature`). Use it to point at a config file outside the current folder.
+`-c`, `--config <path>` is available on every project command (`dev`, `build`, `check`, `lint`, `fmt`, `test`, `run`, `open`, `package`, `catalog`, `vendor`, `sprite`, `feature`). Use it to point at a config file outside the current folder.
 
 ## init
 
@@ -246,18 +246,20 @@ See [Decompiling projects](/tools/decompiling).
 
 ## catalog
 
-Search the built-in block catalog.
+Search core blocks and extensions declared by your project.
 
 ```bash
-fx catalog [query] [--kind <kind>]
+fx catalog [query] [--kind <kind>] [--all]
 ```
 
-| Option          | What it does                                          |
-| --------------- | ----------------------------------------------------- |
-| `query`         | Text to match in block names.                         |
-| `--kind <kind>` | Filter to `command`, `reporter`, `boolean`, or `hat`. |
+| Option                  | What it does                                            |
+| ----------------------- | ------------------------------------------------------- |
+| `query`                 | Text to match in block names.                           |
+| `--kind <kind>`         | Filter to `command`, `reporter`, `boolean`, or `hat`.   |
+| `-c`, `--config <path>` | Config file.                                            |
+| `--all`                 | Include blocks from every bundled PenguinMod extension. |
 
-Alias: `blocks`. `--json` prints the results as JSON. See [Calling blocks](/blocks/calling-blocks).
+By default, extension blocks appear only for extensions in your project's `vendor:` entries and enabled feature extensions. Alias: `blocks`. `--json` prints the results as JSON. See [Calling blocks](/blocks/calling-blocks).
 
 ## vendor
 
@@ -352,11 +354,13 @@ Manage installed versions and the launcher.
 
 | Command                                           | What it does                                   |
 | ------------------------------------------------- | ---------------------------------------------- |
-| `fx self install [version] [--default] [--force]` | Download and install a version.                |
+| `fx self install [version] [--default] [--force]` | Download and install a version or channel.     |
+| `fx self install --dev [path] [--default]`        | Copy and install a local dev build.            |
+| `fx self link [path] [--default]`                 | Link a local dev build for live rebuilds.      |
 | `fx self uninstall <version>`                     | Remove an installed version.                   |
 | `fx self list`                                    | List installed versions.                       |
 | `fx self default [version] [--clear]`             | Show or set the default version.               |
-| `fx self update [--default]`                      | Install the latest version.                    |
+| `fx self update [--default] [--channel <c>]`      | Install the latest version or a channel.       |
 | `fx self launcher update`                         | Update the launcher.                           |
 | `fx self launcher use <version>`                  | Switch to an installed launcher version.       |
 | `fx self launcher rollback`                       | Restore the previous launcher.                 |

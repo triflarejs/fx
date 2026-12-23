@@ -22,6 +22,7 @@ for (const [name, entry] of Object.entries(catalog)) {
     kind: entry.kind ?? 'command',
     category: name.split('.')[0] ?? '',
     args: [...Object.keys(entry.fields ?? {}), ...inputNames],
+    ...(typeof entry.extension === 'string' && entry.extension !== '' ? { extension: entry.extension } : {}),
   });
 }
 entries.sort((left, right) => left.name.localeCompare(right.name));
@@ -36,6 +37,7 @@ export interface BuiltinCatalogEntry {
   kind: string;
   category: string;
   args: string[];
+  extension?: string;
 }
 
 export const BUILTIN_CATALOG: BuiltinCatalogEntry[] = ${JSON.stringify(entries)} as BuiltinCatalogEntry[];
