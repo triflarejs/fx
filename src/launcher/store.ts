@@ -33,6 +33,9 @@ export interface VersionRecord {
   target: string;
   sha256: string;
   installedAt: string;
+  dev?: boolean;
+  link?: string;
+  source?: string;
 }
 
 export interface InstalledVersion {
@@ -40,6 +43,9 @@ export interface InstalledVersion {
   target: string;
   installedAt: string;
   binaryPath: string;
+  dev: boolean;
+  link?: string;
+  source?: string;
 }
 
 export interface StorePaths {
@@ -168,23 +174,36 @@ export function readVersionRecord(home: string, version: string): VersionRecord 
   if (!isObject(parsed) || parsed['schemaVersion'] !== STORE_SCHEMA_VERSION) return null;
   if (typeof parsed['version'] !== 'string' || typeof parsed['target'] !== 'string') return null;
   if (typeof parsed['sha256'] !== 'string' || typeof parsed['installedAt'] !== 'string') return null;
-  return {
+  const record: VersionRecord = {
     schemaVersion: STORE_SCHEMA_VERSION,
     version: parsed['version'],
     target: parsed['target'],
     sha256: parsed['sha256'],
     installedAt: parsed['installedAt'],
   };
+  if (parsed['dev'] === true) record.dev = true;
+  if (typeof parsed['link'] === 'string' && parsed['link'] !== '') record.link = parsed['link'];
+  if (typeof parsed['source'] === 'string' && parsed['source'] !== '') record.source = parsed['source'];
+  return record;
 }
 
 export function writeVersionRecord(home: string, version: string, record: VersionRecord): void {
   atomicWriteFile(path.join(versionDir(home, version), 'version.json'), `${JSON.stringify(record, null, 2)}\n`);
 }
 
+export function binaryPathForVersion(
+  home: string,
+  version: string,
+  record: VersionRecord | null = readVersionRecord(home, version),
+): string {
+  if (record !== null && record.link !== undefined) return record.link;
+  return versionBinaryPath(home, version, record?.target);
+}
+
 export function isInstalled(home: string, version: string): boolean {
   const record = readVersionRecord(home, version);
   if (record === null) return false;
-  return existsSync(versionBinaryPath(home, version, record.target));
+  return existsSync(binaryPathForVersion(home, version, record));
 }
 
 export function listInstalled(home: string): InstalledVersion[] {
@@ -201,9 +220,17 @@ export function listInstalled(home: string): InstalledVersion[] {
     if (name.startsWith('.')) continue;
     const record = readVersionRecord(home, name);
     if (record === null) continue;
-    const binaryPath = versionBinaryPath(home, name, record.target);
+    const binaryPath = binaryPathForVersion(home, name, record);
     if (!existsSync(binaryPath)) continue;
-    entries.push({ version: record.version, target: record.target, installedAt: record.installedAt, binaryPath });
+    entries.push({
+      version: record.version,
+      target: record.target,
+      installedAt: record.installedAt,
+      binaryPath,
+      dev: record.dev === true,
+      ...(record.link === undefined ? {} : { link: record.link }),
+      ...(record.source === undefined ? {} : { source: record.source }),
+    });
   }
   return entries;
 }

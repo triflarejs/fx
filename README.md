@@ -75,6 +75,8 @@ Install or select Fx versions with the launcher:
 fx self install 3.0.0 --default
 fx self list
 fx --fx-version 3.0.0 check
+fx self install dev
+fx self link ./dist/main.js --default
 ```
 
 Pin a project to a version with `fx.version` in `fx.yaml`. The launcher checks, in order: `--fx-version` or `+<version>`, `FX_VERSION`, the project pin, then `config.default`. Only `--fx-version` installs a missing version automatically.

@@ -6,6 +6,7 @@ on:
       - latest
       - beta
       - alpha
+      - dev
 
 concurrency:
   group: release-${{ github.ref }}
@@ -89,7 +90,7 @@ jobs:
           after="$(tag_list | sort)"
           new_tag="$(comm -13 <(printf '%s\n' "$before") <(printf '%s\n' "$after") | tail -n 1 || true)"
           case "$GITHUB_REF_NAME" in
-            latest|beta|alpha) channel="$GITHUB_REF_NAME" ;;
+            latest|beta|alpha|dev) channel="$GITHUB_REF_NAME" ;;
             *) channel="latest" ;;
           esac
           echo "channel=$channel" >> "$GITHUB_OUTPUT"

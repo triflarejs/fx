@@ -1,7 +1,13 @@
 import semver from 'semver';
 
 import { LauncherError, usageError } from './errors.ts';
-import { isSupportedExactVersion, isSupportedVersionValue, unsupportedVersionError } from './version.ts';
+import {
+  isPrereleaseChannel,
+  isSupportedExactVersion,
+  isSupportedVersionValue,
+  isVersionChannel,
+  unsupportedVersionError,
+} from './version.ts';
 
 export interface ParsedSelector {
   readonly selector?: string;
@@ -14,6 +20,7 @@ export function isValidVersionSelector(value: string, allowLatest = true): boole
   const trimmed = value.trim();
   if (trimmed === 'latest') return allowLatest;
   if (trimmed === '' || trimmed !== value) return false;
+  if (isVersionChannel(trimmed) && isPrereleaseChannel(trimmed)) return true;
   if (semver.valid(trimmed) === null && semver.validRange(trimmed) === null) return false;
   return isSupportedVersionValue(trimmed);
 }
@@ -24,6 +31,7 @@ export function assertSelector(value: string, allowLatest = true): string {
     if (!allowLatest) throw new LauncherError('FX_E_BAD_VERSION', `Invalid version: ${value}.`, 2);
     return trimmed;
   }
+  if (isVersionChannel(trimmed) && isPrereleaseChannel(trimmed)) return trimmed;
   if (trimmed === '' || (semver.valid(trimmed) === null && semver.validRange(trimmed) === null)) {
     throw new LauncherError('FX_E_BAD_VERSION', `Invalid version: ${value}.`, 2);
   }
