@@ -4,7 +4,12 @@ import path from 'node:path';
 import semver from 'semver';
 
 import { LauncherError } from './errors.ts';
-import { isSupportedVersionValue, unsupportedVersionMessage } from './version.ts';
+import {
+  isPrereleaseChannel,
+  isSupportedVersionValue,
+  isVersionChannel,
+  unsupportedVersionMessage,
+} from './version.ts';
 
 export interface ProjectPin {
   readonly version: string;
@@ -35,6 +40,7 @@ function validatePin(value: unknown, file: string): string {
   if (trimmed === 'latest') {
     throw new LauncherError('FX_E_PIN_LATEST', `fx.version cannot be "latest". Use an exact version or a range.`, 2);
   }
+  if (isVersionChannel(trimmed) && isPrereleaseChannel(trimmed)) return trimmed;
   if (semver.valid(trimmed) === null && semver.validRange(trimmed) === null) {
     throw new LauncherError('FX_E_BAD_PIN', `Invalid fx.version in ${file}: ${value}.`, 2);
   }

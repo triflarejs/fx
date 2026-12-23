@@ -63,7 +63,7 @@ Use `"_stage_"`, not `"Stage"`, when a menu should mean the stage.
 
 ## Find any block with fx catalog
 
-Fx knows the core PenguinMod blocks and many built-in extension blocks. Search your local catalog with `fx catalog`:
+`fx catalog` lists the core PenguinMod blocks and the blocks from extensions your project declares in `vendor:` (plus enabled feature extensions). Search your catalog with `fx catalog`:
 
 ```bash
 fx catalog
@@ -71,15 +71,21 @@ fx catalog move
 fx catalog looks
 fx catalog --kind boolean
 fx catalog --kind reporter
-fx catalog pen
 ```
 
 Each result shows the exact call name, its PenguinMod opcode, and its kind. Use the call name exactly as written, including capitals.
 
-`fx catalog` lists built-in blocks. Blocks from an extension in your project appear once that extension is loaded, and you can also search them:
+Blocks from a vendored extension appear in the catalog, so you can search them by name or extension ID:
 
 ```bash
 fx catalog myExtension
+```
+
+Bundled PenguinMod extensions are hidden unless your project uses them. To browse every bundled extension, pass `--all`:
+
+```bash
+fx catalog --all pen
+fx catalog --all music
 ```
 
 > **Tip:** If you are not sure of a block's name or argument order, search for one word from the block, such as `glide` or `costume`.

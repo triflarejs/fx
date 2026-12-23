@@ -7,7 +7,13 @@ import semver from 'semver';
 import { LauncherError } from './errors.ts';
 import { trimTrailingSlashes } from './store.ts';
 import type { Target } from './target.ts';
-import { isSupportedExactVersion, isSupportedVersionValue, unsupportedVersionError } from './version.ts';
+import {
+  isPrereleaseChannel,
+  isSupportedExactVersion,
+  isSupportedVersionValue,
+  isVersionChannel,
+  unsupportedVersionError,
+} from './version.ts';
 
 export const MANIFEST_SCHEMA_VERSION = 1;
 export const MAX_REDIRECTS = 5;
@@ -250,6 +256,24 @@ export function resolveRelease(manifest: ReleaseManifest, selector: string): Man
     if (!isSupportedExactVersion(release.version)) throw unsupportedVersionError(release.version);
     if (release.yanked) throw new LauncherError('FX_E_YANKED', `Release ${release.version} is yanked.`);
     return release;
+  }
+  if (isVersionChannel(selector) && isPrereleaseChannel(selector)) {
+    const matching = manifest.releases.filter((entry) => entry.channel === selector);
+    const supported = matching.filter((entry) => isSupportedExactVersion(entry.version));
+    const matches = supported
+      .filter((entry) => !entry.yanked)
+      .sort((left, right) => semver.rcompare(left.version, right.version));
+    const chosen = matches[0];
+    if (chosen) return chosen;
+    const yanked = supported
+      .filter((entry) => entry.yanked)
+      .sort((left, right) => semver.rcompare(left.version, right.version))[0];
+    if (yanked) throw new LauncherError('FX_E_YANKED', `Release ${yanked.version} is yanked.`);
+    if (matching.length > 0 && supported.length === 0) {
+      const unsupported = [...matching].sort((left, right) => semver.rcompare(left.version, right.version))[0];
+      if (unsupported) throw unsupportedVersionError(unsupported.version);
+    }
+    throw new LauncherError('FX_E_NO_MATCH', `No release matches channel "${selector}".`);
   }
   if (semver.valid(selector) !== null) {
     if (!isSupportedExactVersion(selector)) throw unsupportedVersionError(selector);

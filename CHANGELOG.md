@@ -1,3 +1,9 @@
+# [3.1.0-alpha.1](https://github.com/triflarejs/fx/compare/v3.0.0...v3.1.0-alpha.1) (2026-12-23)
+
+### Features
+
+* **launcher:** add dev builds, channels, and download spinners ([#5](https://github.com/triflarejs/fx/issues/5)) ([ec354da](https://github.com/triflarejs/fx/commit/ec354daa9c4731d76f296bc4509d844c502e8a0808ddbd3025713a7a8d50110f))
+
 # [3.0.0](https://github.com/triflarejs/fx/compare/v2.0.0...v3.0.0) (2026-12-22)
 
 ### Features

@@ -18,8 +18,8 @@ Usage:
   install.sh [version]
 
 Arguments:
-  version         Release version to install, or "latest" (default).
-                  Uses FX_VERSION when no argument is given.
+  version         Release version or channel (latest, beta, alpha, dev).
+                  Defaults to latest. Uses FX_VERSION when no argument is given.
 
 Environment:
   FX_HOME         Install root (default: ~/.fx). Installs to $FX_HOME/bin/fx.
@@ -48,7 +48,7 @@ validate_url() {
   esac
 }
 
-fetch_file() {
+fetch_file_quiet() {
   if command -v curl >/dev/null 2>&1; then
     curl -fsSL --retry 1 -A triflare-fx "$1" -o "$2"
   elif command -v wget >/dev/null 2>&1; then
@@ -56,6 +56,41 @@ fetch_file() {
   else
     fail "curl or wget is required to download Fx."
   fi
+}
+
+fetch_file() {
+  url=$1
+  dest=$2
+  label=$3
+  if [ -t 2 ] && [ -z "${FX_NO_SPINNER:-}" ] && [ "${TERM:-}" != "dumb" ]; then
+    fetch_file_quiet "$url" "$dest" &
+    fetch_pid=$!
+    spin_i=0
+    while kill -0 "$fetch_pid" 2>/dev/null; do
+      case $((spin_i % 4)) in
+        0) spin_frame='|' ;;
+        1) spin_frame='/' ;;
+        2) spin_frame='-' ;;
+        *) spin_frame='\\' ;;
+      esac
+      printf '\r\033[2K%s %s' "$spin_frame" "$label" >&2
+      spin_i=$((spin_i + 1))
+      sleep 0.1 2>/dev/null || sleep 1
+    done
+    if wait "$fetch_pid"; then
+      fetch_status=0
+    else
+      fetch_status=$?
+    fi
+    fetch_pid=""
+    if [ "$fetch_status" -eq 0 ]; then
+      printf '\r\033[2K%s %s\n' 'ok' "$label" >&2
+    else
+      printf '\r\033[2K' >&2
+    fi
+    return "$fetch_status"
+  fi
+  fetch_file_quiet "$url" "$dest"
 }
 
 parse_manifest() {
@@ -142,6 +177,7 @@ parse_manifest() {
       }
       if (latest == "") fail("release manifest is missing latest.")
       if (want == "latest") want = latest
+      channel_selector = (want == "alpha" || want == "beta" || want == "dev")
 
       release_array = 0
       for (i = 1; i + 2 <= nt; i++) {
@@ -155,6 +191,7 @@ parse_manifest() {
       if (array_end == 0) fail("release manifest has invalid releases.")
 
       found = 0
+      saw_yanked = ""
       i = release_array + 1
       while (i < array_end) {
         if (tok[i] != "{") {
@@ -164,12 +201,22 @@ parse_manifest() {
         release_end = find_end(i, array_end, "{", "}")
         if (release_end == 0) fail("release manifest has an invalid release.")
         version = ""
+        channel = ""
         yanked = 0
         for (j = i + 1; j + 2 < release_end; j++) {
           if (tok[j] == "\"version\"" && tok[j + 1] == ":" && is_string(tok[j + 2])) version = unquote(tok[j + 2])
+          if (tok[j] == "\"channel\"" && tok[j + 1] == ":" && is_string(tok[j + 2])) channel = unquote(tok[j + 2])
           if (tok[j] == "\"yanked\"" && tok[j + 1] == ":" && tok[j + 2] == "true") yanked = 1
         }
-        if (version == want) {
+        matches = (version == want)
+        if (channel_selector) {
+          matches = (channel == want && version + 0 >= 3)
+          if (matches && yanked) {
+            saw_yanked = version
+            matches = 0
+          }
+        }
+        if (matches) {
           if (yanked) fail("Release " want " is yanked.")
           asset_url = ""
           sha = ""
@@ -199,7 +246,10 @@ parse_manifest() {
         }
         i = release_end + 1
       }
-      if (!found) fail("No release matches \"" want "\".")
+      if (!found) {
+        if (channel_selector && saw_yanked != "") fail("Release " saw_yanked " is yanked.")
+        fail("No release matches \"" want "\".")
+      }
     }
   ' "$1"
 }
@@ -213,7 +263,7 @@ if [ "$#" -gt 1 ]; then
   fail "Too many arguments. Run: install.sh --help"
 fi
 case "$selector" in
-  latest) ;;
+  latest | dev | alpha | beta) ;;
   '') fail "Version must not be empty." ;;
   *[!0-9A-Za-z.+-]*) fail "Invalid version: $selector. Use latest or an exact version such as 3.0.0." ;;
   *)
@@ -267,7 +317,13 @@ manifest_url="${base}/manifest.json"
 
 manifest_tmp=$(mktemp "${TMPDIR:-/tmp}/fx-manifest.XXXXXX") || fail "Could not create a temporary file."
 asset_tmp=""
+fetch_pid=""
 cleanup() {
+  if [ -n "${fetch_pid:-}" ]; then
+    kill "$fetch_pid" 2>/dev/null || true
+    wait "$fetch_pid" 2>/dev/null || true
+    fetch_pid=""
+  fi
   rm -f "$manifest_tmp" || true
   if [ -n "$asset_tmp" ]; then
     rm -f "$asset_tmp" || true
@@ -275,7 +331,7 @@ cleanup() {
 }
 trap cleanup 0 HUP INT TERM
 
-if ! fetch_file "$manifest_url" "$manifest_tmp"; then
+if ! fetch_file "$manifest_url" "$manifest_tmp" "Downloading release manifest..."; then
   fail "Could not download $manifest_url."
 fi
 if ! parsed=$(parse_manifest "$manifest_tmp"); then
@@ -299,7 +355,7 @@ fi
 
 mkdir -p "$bin_dir" || fail "Could not create $bin_dir."
 asset_tmp=$(mktemp "$bin_dir/.fx-install.XXXXXX") || fail "Could not create a temporary file in $bin_dir."
-if ! fetch_file "$asset_url" "$asset_tmp"; then
+if ! fetch_file "$asset_url" "$asset_tmp" "Downloading Fx $version..."; then
   fail "Could not download $asset_url."
 fi
 

@@ -39,7 +39,7 @@ Pen needs a sprite that can move. Moving the sprite with `motion.moveSteps`, `mo
 
 ## Temporary variable blocks
 
-When the [temporary variables feature](/language/temporary-variables) is on, your `thread let` and `runtime let` declarations compile to these blocks. You don't normally call them by hand, but you can browse them:
+When the [temporary variables feature](/language/temporary-variables) is on, your `thread let` and `runtime let` declarations compile to these blocks. You don't normally call them by hand, but you can browse them after you enable the feature:
 
 ```bash
 fx catalog tempvars
@@ -80,17 +80,19 @@ when greenFlag {
 
 ## Bundled extensions
 
-The built-in catalog includes blocks from many PenguinMod extensions, such as canvas, music, text-to-speech, video sensing, and others. Fx knows their block names, so you can call them like any other block:
+Fx knows the block names from many bundled PenguinMod extensions, such as canvas, music, text-to-speech, video sensing, and others, so you can call them like any other block.
+
+`fx catalog` hides bundled extension blocks by default. To browse them, pass `--all`:
 
 ```bash
-fx catalog music
-fx catalog translate
-fx catalog --kind command
+fx catalog --all music
+fx catalog --all translate
+fx catalog --all --kind command
 ```
 
 When a project uses a block from a bundled extension, Fx adds that extension's ID to the built project. The extension itself is loaded by PenguinMod when the project opens, just as if you had added it in the editor.
 
-Only blocks that Fx knows appear in `fx catalog`. For a custom extension you add to the project, load the extension first (see [Extensions](/extensions/extensions)), then search for its blocks.
+For a custom extension you add to the project, add it under `vendor:` (see [Extensions](/extensions/extensions)), then search for its blocks with `fx catalog`. Its blocks appear in the catalog because the extension is declared in your project.
 
 ## JSON blocks
 
