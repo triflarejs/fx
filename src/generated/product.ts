@@ -25,9 +25,9 @@ export const PRODUCT: ProductManifest = {
       "devPort": 3000
     }
   },
-  "version": "3.1.0-alpha.1",
+  "version": "3.1.0-beta.1",
   "tagline": "Text-based language and toolchain for building PenguinMod projects.",
   "command": "fx"
 };
 
-export const FX_VERSION: string = "3.1.0-alpha.1";
+export const FX_VERSION: string = "3.1.0-beta.1";
