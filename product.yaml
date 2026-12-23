@@ -1,7 +1,7 @@
 # Product metadata for Triflare Fx. Parsed by @triflarejs/libproduct.
 name: 'Triflare Fx'
 command: 'fx'
-version: 3.0.0
+version: 3.1.0-beta.1
 tagline: 'Text-based language and toolchain for building PenguinMod projects.'
 
 branding:

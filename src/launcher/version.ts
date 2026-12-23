@@ -3,6 +3,16 @@ import semver from 'semver';
 import { LauncherError } from './errors.ts';
 
 export const MIN_SUPPORTED_MAJOR = 3;
+export const VERSION_CHANNELS = ['latest', 'beta', 'alpha', 'dev'] as const;
+export type VersionChannel = (typeof VERSION_CHANNELS)[number];
+
+export function isVersionChannel(value: string): value is VersionChannel {
+  return (VERSION_CHANNELS as readonly string[]).includes(value);
+}
+
+export function isPrereleaseChannel(value: string): value is Exclude<VersionChannel, 'latest'> {
+  return value === 'beta' || value === 'alpha' || value === 'dev';
+}
 
 export function isSupportedExactVersion(value: string): boolean {
   const version = semver.valid(value);
@@ -10,6 +20,7 @@ export function isSupportedExactVersion(value: string): boolean {
 }
 
 export function isSupportedVersionValue(value: string): boolean {
+  if (isVersionChannel(value)) return true;
   const exact = semver.valid(value);
   if (exact !== null) return semver.major(exact) >= MIN_SUPPORTED_MAJOR;
   const range = semver.validRange(value);

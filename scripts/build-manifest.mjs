@@ -70,8 +70,8 @@ function parseArgs(argv) {
     console.error('--version must be a valid semantic version');
     process.exit(1);
   }
-  if (!['latest', 'beta', 'alpha'].includes(options.channel)) {
-    console.error('--channel must be latest, beta, or alpha');
+  if (!['latest', 'beta', 'alpha', 'dev'].includes(options.channel)) {
+    console.error('--channel must be latest, beta, alpha, or dev');
     process.exit(1);
   }
   return options;

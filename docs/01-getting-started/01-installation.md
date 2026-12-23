@@ -35,10 +35,11 @@ curl -fsSL https://raw.githubusercontent.com/triflarejs/fx/latest/install.sh | s
 
 The script finds your platform, downloads the release, checks its SHA-256 checksum, and installs `fx` in `~/.fx/bin`. If the script asks you to add that folder to your `PATH`, do so, then open a new terminal.
 
-To install a specific version, pass it to the script:
+To install a specific version or channel, pass it to the script:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/triflarejs/fx/latest/install.sh | sh -s -- 3.0.0
+curl -fsSL https://raw.githubusercontent.com/triflarejs/fx/latest/install.sh | sh -s -- dev
 ```
 
 To keep Fx somewhere else, set `FX_HOME` before you run the script:
@@ -99,6 +100,15 @@ node dist/main.js --version
 ```
 
 The built entry point is `dist/main.js`. Run it with Node in place of `fx`, for example `node dist/main.js check`.
+
+If you have the launcher installed, link the working tree once so `fx` runs your dev build after each rebuild:
+
+```bash
+npm run build
+fx self link ./dist/main.js --default
+```
+
+You can also install shared dev builds from the dev channel with `fx self install dev`, or update to it with `fx self update --channel dev`. See [Versions and the launcher](/reference/version-manager#use-a-local-dev-build-while-coding-fx).
 
 ## If something goes wrong
 

@@ -2,12 +2,15 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { isSea } from 'node:sea';
 
+import type { Spinner } from '@triflarejs/libconsole';
+
 import { FX_VERSION } from '../generated/product.ts';
 import { LauncherError, notInstalled } from './errors.ts';
 import type { ExitCode } from './errors.ts';
 import { handoffToVersion, runCliInProcess, spawnLauncherCommand } from './handoff.ts';
 import type { ForwardedStreams } from './handoff.ts';
 import {
+  binaryPathForVersion,
   cleanupOldBinaries,
   ensureBinLauncher,
   getFxHome,
@@ -16,10 +19,8 @@ import {
   readConfig,
   releaseUrlFor,
   storePaths,
-  versionBinaryPath,
   writeConfig,
 } from './store.ts';
-import { currentTarget } from './target.ts';
 
 export interface LauncherContext {
   env?: NodeJS.ProcessEnv;
@@ -105,7 +106,10 @@ async function firstRun(
   const base = releaseUrlFor(home, env);
   const { manifest, url } = await loadManifest(base, { env });
   const release = resolveRelease(manifest, 'latest');
-  const result = await installRelease(home, release, url.href, { env });
+  const result = await installRelease(home, release, url.href, {
+    env,
+    spinner: reporter.spinner(),
+  });
   const config = readConfig(home);
   writeConfig(home, { ...config, default: result.version });
   return result.version;
@@ -121,6 +125,7 @@ async function resolveWithNetwork(
   env: NodeJS.ProcessEnv,
   selector: string,
   autoInstall: boolean,
+  spinner?: Spinner,
 ): Promise<ResolvedSelection> {
   const { loadManifest, resolveRelease } = await import('./manifest.ts');
   const base = releaseUrlFor(home, env);
@@ -129,7 +134,10 @@ async function resolveWithNetwork(
   if (!available(home, release.version)) {
     if (!autoInstall) throw notInstalled(release.version);
     const { installRelease } = await import('./install.ts');
-    await installRelease(home, release, url.href, { env });
+    await installRelease(home, release, url.href, {
+      env,
+      ...(spinner === undefined ? {} : { spinner }),
+    });
   }
   return { version: release.version, fromFlag: autoInstall };
 }
@@ -142,28 +150,40 @@ async function selectVersion(
   argv: readonly string[],
   stdout?: (text: string) => void,
   stderr?: (text: string) => void,
+  spinner?: Spinner,
 ): Promise<ResolvedSelection> {
   const [
     { default: semver },
     { findProjectPin },
     { assertSelector },
     { isSupportedExactVersion, unsupportedVersionError },
-  ] = await Promise.all([import('semver'), import('./pin.ts'), import('./selector.ts'), import('./version.ts')]);
+    { isPrereleaseChannel, isVersionChannel },
+  ] = await Promise.all([
+    import('semver'),
+    import('./pin.ts'),
+    import('./selector.ts'),
+    import('./version.ts'),
+    import('./version.ts'),
+  ]);
   if (selector !== undefined) {
-    if (selector === 'latest') return resolveWithNetwork(home, env, selector, true);
+    if (selector === 'latest' || (isVersionChannel(selector) && isPrereleaseChannel(selector))) {
+      return resolveWithNetwork(home, env, selector, true, spinner);
+    }
     if (semver.valid(selector) !== null) {
       if (available(home, selector)) return { version: selector, fromFlag: true };
-      return resolveWithNetwork(home, env, selector, true);
+      return resolveWithNetwork(home, env, selector, true, spinner);
     }
     const match = await installedMatching(home, selector);
     if (match !== null) return { version: match, fromFlag: true };
-    return resolveWithNetwork(home, env, selector, true);
+    return resolveWithNetwork(home, env, selector, true, spinner);
   }
 
   const fromEnv = env['FX_VERSION'];
   if (typeof fromEnv === 'string' && fromEnv.trim() !== '') {
     const value = assertSelector(fromEnv.trim(), true);
-    if (value === 'latest') return resolveWithNetwork(home, env, value, false);
+    if (value === 'latest' || (isVersionChannel(value) && isPrereleaseChannel(value))) {
+      return resolveWithNetwork(home, env, value, false);
+    }
     if (semver.valid(value) !== null) {
       if (available(home, value)) return { version: value, fromFlag: false };
       throw notInstalled(value);
@@ -178,6 +198,9 @@ async function selectVersion(
     if (semver.valid(pin.version) !== null) {
       if (available(home, pin.version)) return { version: pin.version, fromFlag: false };
       throw notInstalled(pin.version);
+    }
+    if (isVersionChannel(pin.version) && isPrereleaseChannel(pin.version)) {
+      return resolveWithNetwork(home, env, pin.version, false);
     }
     const match = await installedMatching(home, pin.version);
     if (match !== null) return { version: match, fromFlag: false };
@@ -278,13 +301,27 @@ export async function main(
 
     const { parseSelector } = await import('./selector.ts');
     const parsed = parseSelector(argv);
-    const selected = await selectVersion(home, env, cwd, parsed.selector, parsed.argv, ctx.stdout, ctx.stderr);
+    const { createLauncherReporter } = await import('./report.ts');
+    const progressReporter = createLauncherReporter({
+      argv,
+      ...(ctx.stdout === undefined ? {} : { stdout: ctx.stdout }),
+      ...(ctx.stderr === undefined ? {} : { stderr: ctx.stderr }),
+    });
+    const selected = await selectVersion(
+      home,
+      env,
+      cwd,
+      parsed.selector,
+      parsed.argv,
+      ctx.stdout,
+      ctx.stderr,
+      progressReporter.spinner(),
+    );
     process.env['FX_CURRENT_VERSION'] = selected.version;
     if (selected.version === FX_VERSION) {
       return runCliInProcess(parsed.argv, cliStreams(ctx));
     }
-    const recordBinary = versionBinaryPath(home, selected.version);
-    const binary = isInstalled(home, selected.version) ? recordBinary : versionBinaryPath(home, selected.version);
+    const binary = binaryPathForVersion(home, selected.version);
     return (await handoffToVersion(selected.version, binary, parsed.argv, env, cliStreams(ctx))) as ExitCode;
   } catch (error) {
     const { createLauncherReporter } = await import('./report.ts');
@@ -305,5 +342,5 @@ export async function main(
 
 export function resolveInstalledBinary(home: string, version: string): string {
   const record = listInstalled(home).find((entry) => entry.version === version);
-  return record?.binaryPath ?? versionBinaryPath(home, version, currentTarget());
+  return record?.binaryPath ?? binaryPathForVersion(home, version);
 }

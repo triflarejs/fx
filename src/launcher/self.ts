@@ -10,12 +10,13 @@ import type { HelpContext } from '@triflarejs/libconsole/cli';
 import { FX_VERSION, PRODUCT } from '../generated/product.ts';
 import { LauncherError, usageError } from './errors.ts';
 import type { ExitCode } from './errors.ts';
+import { installLocalDev, linkLocalDev, resolveDevBinary } from './dev.ts';
 import { installRelease, installedBinary } from './install.ts';
 import { loadManifest, resolveRelease } from './manifest.ts';
 import { createLauncherReporter } from './report.ts';
 import type { LineWriter } from './report.ts';
 import { assertSelector, isExactVersion } from './selector.ts';
-import { isSupportedExactVersion, unsupportedVersionError } from './version.ts';
+import { isSupportedExactVersion, isVersionChannel, unsupportedVersionError } from './version.ts';
 import {
   cleanupOldBinaries,
   ensureBinLauncher,
@@ -46,15 +47,39 @@ const GLOBAL_FLAGS = new Set(['--json', '--quiet', '--no-color', '--verbose']);
 const SELF_COMMANDS: readonly Command[] = [
   defineCommand({
     name: 'install',
-    description: 'Install a version from the release manifest',
+    description: 'Install a version from the release manifest or a local dev build',
     args: {
-      version: { type: 'string', required: false, description: 'Version, range, or latest' },
+      version: {
+        type: 'string',
+        required: false,
+        description: 'Version, range, channel, or local binary path with --dev',
+      },
     },
     flags: {
       default: { type: 'boolean', description: 'Set this version as the default' },
       force: { type: 'boolean', description: 'Replace an installed version' },
+      dev: { type: 'boolean', description: 'Install a local dev build (copies the binary)' },
+      channel: { type: 'string', description: 'Release channel: latest, beta, alpha, or dev' },
     },
-    examples: ['fx self install 3.0.0 --default', 'fx self install latest'],
+    examples: [
+      'fx self install 3.0.0 --default',
+      'fx self install latest',
+      'fx self install dev',
+      'fx self install --dev ./dist-binaries/fx-3.0.0-linux-x64',
+    ],
+    run: () => 0,
+  }),
+  defineCommand({
+    name: 'link',
+    description: 'Link a local dev build so rebuilds run without reinstalling',
+    args: {
+      path: { type: 'string', required: false, description: 'Local binary path' },
+    },
+    flags: {
+      default: { type: 'boolean', description: 'Set this dev version as the default' },
+      force: { type: 'boolean', description: 'Replace an installed version' },
+    },
+    examples: ['fx self link', 'fx self link ./dist/main.js', 'fx self link ./dist-binaries/fx-3.0.0-linux-x64'],
     run: () => 0,
   }),
   defineCommand({
@@ -89,8 +114,10 @@ const SELF_COMMANDS: readonly Command[] = [
     description: 'Install the latest version',
     flags: {
       default: { type: 'boolean', description: 'Set the installed version as the default' },
+      channel: { type: 'string', description: 'Release channel: latest, beta, alpha, or dev' },
+      dev: { type: 'boolean', description: 'Use the dev channel' },
     },
-    examples: ['fx self update --default'],
+    examples: ['fx self update --default', 'fx self update --channel dev'],
     run: () => 0,
   }),
   defineCommand({
@@ -139,15 +166,36 @@ function writeText(text: string, options: SelfOptions): void {
 interface ParsedArgs {
   positionals: string[];
   flags: Set<string>;
+  values: Map<string, string>;
 }
 
-function parseFlags(argv: readonly string[], allowed: readonly string[]): ParsedArgs {
+function parseFlags(
+  argv: readonly string[],
+  allowed: readonly string[],
+  valueFlags: readonly string[] = [],
+): ParsedArgs {
   const positionals: string[] = [];
   const flags = new Set<string>();
-  for (const token of argv) {
+  const values = new Map<string, string>();
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index] ?? '';
     if (token.startsWith('--')) {
-      if (!allowed.includes(token)) throw usageError(`Unknown flag "${token}".`);
-      flags.add(token);
+      const equals = token.indexOf('=');
+      const name = equals < 0 ? token : token.slice(0, equals);
+      const inline = equals < 0 ? undefined : token.slice(equals + 1);
+      if (valueFlags.includes(name)) {
+        let value = inline;
+        if (value === undefined) {
+          value = argv[index + 1];
+          if (value === undefined || value === '') throw usageError(`Missing value for ${name}.`);
+          index += 1;
+        }
+        if (value === '') throw usageError(`Missing value for ${name}.`);
+        values.set(name, value);
+        continue;
+      }
+      if (!allowed.includes(name) || inline !== undefined) throw usageError(`Unknown flag "${token}".`);
+      flags.add(name);
       continue;
     }
     if (token.startsWith('-') && token.length > 1) {
@@ -155,7 +203,14 @@ function parseFlags(argv: readonly string[], allowed: readonly string[]): Parsed
     }
     positionals.push(token);
   }
-  return { positionals, flags };
+  return { positionals, flags, values };
+}
+
+function assertChannel(value: string): string {
+  if (!isVersionChannel(value)) {
+    throw new LauncherError('FX_E_BAD_VERSION', `Invalid channel: ${value}. Use latest, beta, alpha, or dev.`, 2);
+  }
+  return value;
 }
 
 function runningVersion(home: string, options: SelfOptions): string | null {
@@ -228,9 +283,37 @@ export async function runSelf(argv: readonly string[], options: SelfOptions = {}
     }
 
     if (command === 'install') {
-      const parsed = parseFlags(rest.slice(1), ['--default', '--force']);
+      const parsed = parseFlags(rest.slice(1), ['--default', '--force', '--dev'], ['--channel']);
+      const channel = parsed.values.get('--channel');
+      const localDev = parsed.flags.has('--dev');
+      if (localDev && channel !== undefined) throw usageError('--dev and --channel cannot be used together.');
+      if (localDev) {
+        if (parsed.positionals.length > 1) throw usageError('fx self install --dev takes at most one binary path.');
+        ensureBinLauncher(home, selfPath);
+        const source = resolveDevBinary(options.cwd ?? process.cwd(), parsed.positionals[0], selfPath);
+        const result = installLocalDev(home, source, { force: parsed.flags.has('--force'), env });
+        if (parsed.flags.has('--default')) updateDefault(home, result.version);
+        const isDefault = parsed.flags.has('--default') || readConfig(home).default === result.version;
+        const meta = {
+          version: result.version,
+          target: result.target,
+          installed: result.installed,
+          default: isDefault,
+          dev: true,
+          source: result.source,
+        };
+        reporter.log.ok(`Installed dev build Fx ${result.version} from ${result.source}.`, { meta });
+        if (isDefault && parsed.flags.has('--default')) {
+          reporter.log.info(`Default version set to ${result.version}.`, { meta: { default: result.version } });
+        }
+        return 0;
+      }
       if (parsed.positionals.length > 1) throw usageError('fx self install takes at most one version.');
-      const selector = assertSelector(parsed.positionals[0] ?? 'latest', true);
+      if (channel !== undefined && parsed.positionals.length > 0) {
+        throw usageError('Pass either a version or --channel, not both.');
+      }
+      const selector =
+        channel !== undefined ? assertChannel(channel) : assertSelector(parsed.positionals[0] ?? 'latest', true);
       ensureBinLauncher(home, selfPath);
       const base = releaseUrlFor(home, env);
       const { manifest, url } = await loadManifest(base, { env });
@@ -238,15 +321,44 @@ export async function runSelf(argv: readonly string[], options: SelfOptions = {}
       const result = await installRelease(home, release, url.href, {
         force: parsed.flags.has('--force'),
         env,
+        spinner: reporter.spinner(),
       });
       if (parsed.flags.has('--default')) updateDefault(home, result.version);
       const isDefault = parsed.flags.has('--default') || readConfig(home).default === result.version;
-      const meta = { version: result.version, target: result.target, installed: result.installed, default: isDefault };
+      const meta = {
+        version: result.version,
+        target: result.target,
+        installed: result.installed,
+        default: isDefault,
+        channel: release.channel ?? null,
+      };
       if (result.installed) {
         reporter.log.ok(`Installed Fx ${result.version} (${result.target}).`, { meta });
       } else {
         reporter.log.ok(`Fx ${result.version} is already installed.`, { meta });
       }
+      if (isDefault && parsed.flags.has('--default')) {
+        reporter.log.info(`Default version set to ${result.version}.`, { meta: { default: result.version } });
+      }
+      return 0;
+    }
+
+    if (command === 'link') {
+      const parsed = parseFlags(rest.slice(1), ['--default', '--force']);
+      if (parsed.positionals.length > 1) throw usageError('fx self link takes at most one path.');
+      ensureBinLauncher(home, selfPath);
+      const source = resolveDevBinary(options.cwd ?? process.cwd(), parsed.positionals[0], selfPath);
+      const result = linkLocalDev(home, source, { force: parsed.flags.has('--force'), env });
+      if (parsed.flags.has('--default')) updateDefault(home, result.version);
+      const isDefault = parsed.flags.has('--default') || readConfig(home).default === result.version;
+      const meta = {
+        version: result.version,
+        target: result.target,
+        linked: true,
+        source: result.source,
+        default: isDefault,
+      };
+      reporter.log.ok(`Linked dev build Fx ${result.version} from ${result.source}.`, { meta });
       if (isDefault && parsed.flags.has('--default')) {
         reporter.log.info(`Default version set to ${result.version}.`, { meta: { default: result.version } });
       }
@@ -295,6 +407,9 @@ export async function runSelf(argv: readonly string[], options: SelfOptions = {}
           installedAt: entry.installedAt,
           default: entry.default,
           running: entry.running,
+          dev: entry.dev,
+          linked: entry.link !== undefined,
+          source: entry.source ?? entry.link ?? null,
         })),
       };
       if (versions.length === 0) {
@@ -348,17 +463,23 @@ export async function runSelf(argv: readonly string[], options: SelfOptions = {}
     }
 
     if (command === 'update') {
-      const parsed = parseFlags(rest.slice(1), ['--default']);
+      const parsed = parseFlags(rest.slice(1), ['--default', '--dev'], ['--channel']);
       if (parsed.positionals.length > 0) throw usageError('fx self update takes no arguments.');
+      const channel = parsed.values.get('--channel');
+      const selector = channel !== undefined ? assertChannel(channel) : parsed.flags.has('--dev') ? 'dev' : 'latest';
       const base = releaseUrlFor(home, env);
       const { manifest, url } = await loadManifest(base, { env });
-      const release = resolveRelease(manifest, 'latest');
-      const result = await installRelease(home, release, url.href, { env });
+      const release = resolveRelease(manifest, selector);
+      const result = await installRelease(home, release, url.href, {
+        env,
+        spinner: reporter.spinner(),
+      });
       if (parsed.flags.has('--default')) updateDefault(home, result.version);
       const meta = {
         version: result.version,
         updated: result.installed,
         default: readConfig(home).default === result.version,
+        channel: release.channel ?? null,
       };
       if (result.installed) {
         reporter.log.ok(`Updated Fx to ${result.version}.`, { meta });
@@ -378,7 +499,7 @@ export async function runSelf(argv: readonly string[], options: SelfOptions = {}
         const base = releaseUrlFor(home, env);
         const { manifest, url } = await loadManifest(base, { env });
         const release = resolveRelease(manifest, 'latest');
-        await installRelease(home, release, url.href, { env });
+        await installRelease(home, release, url.href, { env, spinner: reporter.spinner() });
         const candidate = installedBinary(home, release.version);
         if (path.resolve(candidate) === path.resolve(paths.binPath)) {
           reporter.log.ok(`Launcher is already Fx ${release.version}.`, {
