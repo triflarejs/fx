@@ -1,3 +1,9 @@
+## [3.1.1](https://github.com/triflarejs/fx/compare/v3.1.0...v3.1.1) (2026-12-27)
+
+### Bug Fixes
+
+* **cli:** analyze the full project in fx lint ([f39978f](https://github.com/triflarejs/fx/commit/f39978faf78eb0d83ddd8a29c434aca4e6566e689a9617ac22a25c7c76c3e384))
+
 ## [3.1.1-beta.1](https://github.com/triflarejs/fx/compare/v3.1.0...v3.1.1-beta.1) (2026-12-27)
 
 ### Bug Fixes
