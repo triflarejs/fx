@@ -58,7 +58,7 @@
     "docs:check": "powerdocs check"
   },
   "dependencies": {
-    "@triflarejs/fx-core": "1.1.0",
+    "@triflarejs/fx-core": "^1.2.0",
     "@triflarejs/libconsole": "1.1.0",
     "@triflarejs/libproduct": "1.0.0",
     "js-yaml": "^5.6.1",
@@ -77,7 +77,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5",
-    "rstack": "^0.10.2",
+    "rstack": "^0.10.3",
     "semantic-release": "^26.0.3",
     "typescript": "^7.1.2"
   },

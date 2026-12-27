@@ -233,8 +233,9 @@ test('repair copies the running binary to bin/fx and works offline', async () =>
 });
 
 test('version precedence is selector, FX_VERSION, pin, then config default, with installed runs offline', async () => {
-  const fixture = makeFixture(['3.1.0', '3.2.0', '4.0.0']);
+  const fixture = makeFixture(['3.0.5', '3.1.0', '3.2.0', '4.0.0']);
   try {
+    await install(fixture, '3.0.5');
     await install(fixture, '3.1.0');
     await install(fixture, '3.2.0');
     await install(fixture, '4.0.0');
@@ -269,12 +270,12 @@ test('version precedence is selector, FX_VERSION, pin, then config default, with
     expect(result.data.launched).toBe('1');
     expect(result.data.current).toBe('3.2.0');
 
-    // FX_VERSION beats the pin.
-    result = await run(['check'], { ...offlineEnv, FX_VERSION: '3.1.0' });
-    expect(result.data.version).toBe('3.1.0');
+    // FX_VERSION beats the pin (use a version different from the current build).
+    result = await run(['check'], { ...offlineEnv, FX_VERSION: '3.0.5' });
+    expect(result.data.version).toBe('3.0.5');
 
     // The selector flag beats FX_VERSION and the pin, and is stripped from argv.
-    result = await run(['--fx-version', '4.0.0', 'build', 'x'], { ...offlineEnv, FX_VERSION: '3.1.0' });
+    result = await run(['--fx-version', '4.0.0', 'build', 'x'], { ...offlineEnv, FX_VERSION: '3.0.5' });
     expect(result.data.version).toBe('4.0.0');
     expect(result.data.argv).toEqual(['build', 'x']);
 
