@@ -1,6 +1,6 @@
 {
   "name": "@triflarejs/fx",
-  "version": "3.1.1",
+  "version": "3.2.0-alpha.1",
   "description": "Text-based language and toolchain for building PenguinMod projects.",
   "keywords": [
     "triflare",
@@ -58,15 +58,15 @@
     "docs:check": "powerdocs check"
   },
   "dependencies": {
-    "@triflarejs/fx-core": "^1.2.0",
+    "@triflarejs/fx-core": "^2.0.0",
     "@triflarejs/libconsole": "1.1.0",
     "@triflarejs/libproduct": "1.0.0",
-    "js-yaml": "^5.6.1",
+    "js-yaml": "^5.6.2",
     "jszip": "^3.10.2",
     "semver": "^7.8.6"
   },
   "devDependencies": {
-    "@rspack/core": "^2.3.7",
+    "@rspack/core": "^2.4.0",
     "@semantic-release/changelog": "^8.0.0",
     "@semantic-release/exec": "^8.0.1",
     "@semantic-release/git": "^12.0.0",
@@ -77,7 +77,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5",
-    "rstack": "^0.10.3",
+    "rstack": "^0.11.0",
     "semantic-release": "^26.0.3",
     "typescript": "^7.1.2"
   },

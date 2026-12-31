@@ -74,17 +74,17 @@ test "space adds one point" {
 
 Actions drive the project without a screen or keyboard. Call them as statements inside a test.
 
-| Action                     | What it does                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------- |
-| `reset()`                  | Restores the project to its initial state and clears captured broadcasts and errors.  |
-| `start()`                  | Clicks the green flag and starts `when greenFlag` scripts.                            |
-| `step()` / `step(n)`       | Advances simulated project time by `n` frames. Defaults to 1 frame.                   |
-| `broadcast("name")`        | Sends a broadcast and continues immediately.                                          |
-| `broadcastAndWait("name")` | Sends a broadcast and steps frames until its receiving scripts finish.                |
-| `click("Sprite")`          | Clicks one sprite, starting its `when spriteClicked` script.                          |
-| `click()`                  | Clicks the stage and every sprite.                                                    |
-| `keyDown("key")`           | Holds a key down. Use `" "` for space, `"ArrowUp"` and other arrow strings, or `"a"`. |
-| `keyUp("key")`             | Releases a key. Use the same key string you passed to `keyDown`.                      |
+| Action                     | What it does                                                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `reset()`                  | Restores the project to its initial state and clears captured broadcasts and errors. Fakes stay declared and their call logs are cleared. |
+| `start()`                  | Clicks the green flag and starts `when greenFlag` scripts.                                                                                |
+| `step()` / `step(n)`       | Advances simulated project time by `n` frames. Defaults to 1 frame.                                                                       |
+| `broadcast("name")`        | Sends a broadcast and continues immediately.                                                                                              |
+| `broadcastAndWait("name")` | Sends a broadcast and steps frames until its receiving scripts finish.                                                                    |
+| `click("Sprite")`          | Clicks one sprite, starting its `when spriteClicked` script.                                                                              |
+| `click()`                  | Clicks the stage and every sprite.                                                                                                        |
+| `keyDown("key")`           | Holds a key down. Use `" "` for space, `"ArrowUp"` and other arrow strings, or `"a"`.                                                     |
+| `keyUp("key")`             | Releases a key. Use the same key string you passed to `keyDown`.                                                                          |
 
 `step` advances frames of project time, not real seconds. The default is 30 frames per second of simulated time. Blocks that wait use those frames, so `control.wait(1)` takes about 30 `step()` frames.
 
@@ -115,6 +115,8 @@ Use `state.*` queries to inspect the project:
 | `state.broadcasted("Ready")`   | True if this test sent that broadcast.                                          |
 | `state.errors()`               | Runtime errors captured by this test, as an array. Use `.length` to count them. |
 | `state.ticks()`                | Number of frames stepped so far.                                                |
+| `state.calls("name")`          | A copy of the recorded positional argument arrays for a fake.                   |
+| `state.callCount("name")`      | The number of calls recorded for a fake.                                        |
 
 ```tfx
 test "the cat moves right" {
@@ -157,6 +159,47 @@ test "the score helper adds points" {
 
 Calling a function does not require `start()` unless the function relies on state that a green flag script sets up.
 
+## Test fakes
+
+Declare fakes in a test file to replace project custom blocks or catalog blocks in tests and in project scripts called by those tests:
+
+```tfx
+fake Cat.greet(name) returns "Hi " + name;
+fake Cat.cleanup();
+
+test "greeting uses the fake" {
+    expect Cat.greet("Ada") == "Hi Ada";
+    Cat.cleanup();
+    start();
+    step(2);
+    expect state.callCount("Cat.cleanup") >= 1;
+    expect state.calls("Cat.greet")[0][0] == "Ada";
+}
+```
+
+- Fakes can appear inside test bodies, in shared test functions, or at the top level of a test file.
+- A fake with no `returns` gives `0` for a returning block, or does nothing for a command.
+- A fake return expression is synchronous. It supports literals, identifiers, arrays, member and index access, unary and binary operators (including `??`), arithmetic, comparisons, `and`, and `or`. Calls are rejected there.
+- Fake parameters must match the call's positional arity. Blocks with a body or `else` cannot be faked.
+- Duplicate or unknown fakes are test errors. Test helpers, `state.*`, and `generate.*` cannot be faked.
+- Faked project procedures and catalog blocks are intercepted from test code and from project scripts. `state.calls` returns recorded arguments; use the declared name (for example `"Cat.greet"`) or the canonical sprite/Stage name.
+
+## Seeds, generators, and replay
+
+Give a test its own seed with `test "name" with seed 42 { ... }`. Without a seed, the test uses the run seed (`--seed`, default `12345`). Each test result reports its effective `seed`; the run result reports `generatorVersion` (`mulberry32-v1`).
+
+Generators use a separate deterministic random stream based on the effective test seed:
+
+| Generator                                          | What it returns                                                                                                      |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `generate.integer(min, max)`                       | An inclusive integer in the range.                                                                                   |
+| `generate.number(min, max)`                        | A finite floating-point number in the range.                                                                         |
+| `generate.string(minLength, maxLength, alphabet?)` | A string with an inclusive length. The default alphabet is lowercase letters and digits; the maximum length is 1024. |
+| `generate.boolean()`                               | `true` or `false`.                                                                                                   |
+| `generate.pick(values)`                            | One item from a non-empty array.                                                                                     |
+
+Project `Math.random` also uses the effective test seed, but through a separate stream. On failure, the test result includes `generated` (the last 20 generated values) and `generatedCount` (the total number generated). Replay a failure with the same effective seed: test order and selection do not change that test's input stream. `fx test` prints a replay command with `--seed` and `--filter` for failed tests.
+
 ## Running tests
 
 ```bash
@@ -177,7 +220,7 @@ fx test --filter score
 | `--allow-project-extensions`  | Trust this project's unsandboxed extensions for this run.    |
 | `--allow-external-io`         | Allow network access during tests.                           |
 
-The defaults are repeatable: the same seed and frame rate produce the same random numbers and timing every run.
+The defaults are repeatable: the same seed and frame rate produce the same random numbers and timing every run. A failed test result shows its seed, its last generated values, and a replay command.
 
 ### Test settings in fx.yaml
 

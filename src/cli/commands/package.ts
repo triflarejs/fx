@@ -3,9 +3,9 @@ import path from 'node:path';
 
 import { CliError, defineCommand } from '@triflarejs/libconsole';
 
-import { configFlag, outFlag } from '../flags.ts';
-import { loadFxCore, loadProject, projectOptions } from '../project.ts';
-import { productDefaults, slugify } from '../product.ts';
+import { compileFlags, configFlag, outFlag } from '../flags.ts';
+import { loadFxCore, loadProject, projectCompileOptions } from '../project.ts';
+import { formatDuration, productDefaults, slugify } from '../product.ts';
 import { reportError } from './helpers.ts';
 
 export const packageCommand = defineCommand({
@@ -24,6 +24,7 @@ export const packageCommand = defineCommand({
       default: 'zip',
       description: 'Packaging target',
     },
+    ...compileFlags,
   },
   examples: ['fx package', 'fx package --target zip', 'fx package build/game.pmp -o dist/game.zip'],
   async run(ctx) {
@@ -44,13 +45,19 @@ export const packageCommand = defineCommand({
       let result;
       try {
         const { buildProject } = await loadFxCore();
-        result = await buildProject(project.files, projectOptions(project));
+        result = await buildProject(project.files, await projectCompileOptions(project, ctx.flags));
       } catch (error) {
         reportError(ctx, 'E_BUILD', error);
         return 1;
       }
       for (const warning of result.warnings) {
         ctx.diagnostic({ severity: 'warning', code: 'W_BUILD', message: warning });
+      }
+      if (ctx.flags.timings && result.timings) {
+        const stages = Object.entries(result.timings.stages)
+          .map(([stage, ms]) => `${stage} ${formatDuration(Number(ms))}`)
+          .join(', ');
+        ctx.log.info(`Compile timings: ${stages}; total ${formatDuration(result.timings.totalMs)}`);
       }
       warnings = result.warnings;
       archive = result.archive;

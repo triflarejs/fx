@@ -3,9 +3,9 @@ import path from 'node:path';
 
 import { defineCommand } from '@triflarejs/libconsole';
 
-import { configFlag, outFlag } from '../flags.ts';
-import { productDefaults, slugify } from '../product.ts';
-import { loadFxCore, loadProject, projectOptions } from '../project.ts';
+import { compileFlags, configFlag, outFlag } from '../flags.ts';
+import { formatDuration, productDefaults, slugify } from '../product.ts';
+import { loadFxCore, loadProject, projectCompileOptions } from '../project.ts';
 import { displayPath, reportError } from './helpers.ts';
 
 export const buildCommand = defineCommand({
@@ -18,6 +18,7 @@ export const buildCommand = defineCommand({
   flags: {
     config: configFlag(),
     out: outFlag,
+    ...compileFlags,
   },
   examples: ['fx build', 'fx build src/main.tfx -o build/game.pmp'],
   async run(ctx) {
@@ -30,7 +31,7 @@ export const buildCommand = defineCommand({
     try {
       const { buildProject } = await loadFxCore();
       project = await loadProject(ctx.cwd, ctx.args.input, ctx.flags.config);
-      result = await buildProject(project.files, projectOptions(project));
+      result = await buildProject(project.files, await projectCompileOptions(project, ctx.flags));
     } catch (error) {
       spinner.fail('Build failed.');
       reportError(ctx, 'E_BUILD', error);
@@ -65,6 +66,12 @@ export const buildCommand = defineCommand({
     const name = result.config.name || path.basename(project.root);
     const display = displayPath(ctx.cwd, output);
     spinner.succeed(`Built ${name}.`);
+    if (ctx.flags.timings && result.timings) {
+      const stages = Object.entries(result.timings.stages)
+        .map(([stage, ms]) => `${stage} ${formatDuration(Number(ms))}`)
+        .join(', ');
+      ctx.log.info(`Compile timings: ${stages}; total ${formatDuration(result.timings.totalMs)}`);
+    }
     ctx.summary({
       durationMs,
       files: result.files.length,
@@ -79,6 +86,8 @@ export const buildCommand = defineCommand({
         assets: result.assets.size,
         extensions: result.project.extensions,
         warnings: result.warnings,
+        ...(result.timings === undefined ? {} : { timings: result.timings }),
+        ...(result.cache === undefined ? {} : { cache: result.cache }),
         durationMs,
       },
     });

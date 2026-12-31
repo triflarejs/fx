@@ -22,7 +22,7 @@ fx open
 fx dev
 ```
 
-`fx dev` builds the project, serves it, and watches your source files, config file, and `assets/` folder. When you save a change, Fx rebuilds. Reload the project in the PenguinMod editor to pick up the new build.
+`fx dev` builds the project, serves it, and watches your source files, config file, and `assets/` folder. When you save a change, Fx rebuilds and reuses unchanged targets from an in-memory cache. Reload the project in the PenguinMod editor to pick up the new build.
 
 If a rebuild has an error, Fx shows the error and keeps serving the last good build, so the editor still has something to load while you fix it.
 
@@ -40,6 +40,8 @@ Both `fx open` and `fx dev` accept these options:
 | `--strict-port`         | Fail if the chosen port is busy. Without this, Fx tries the next 20 ports. |
 | `--open`                | Open the editor in your browser. This is the default.                      |
 | `--no-open`             | Print the link instead of opening a browser.                               |
+| `--no-cache`            | Ignore the build cache. `fx dev` disables its in-memory cache.             |
+| `--timings`             | Show compile stage timings.                                                |
 
 > **Caution:** `--lan` exposes the preview server to your local network. Use it only on networks you trust.
 
