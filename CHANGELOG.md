@@ -1,3 +1,9 @@
+# [3.2.0](https://github.com/triflarejs/fx/compare/v3.1.1...v3.2.0) (2026-12-31)
+
+### Features
+
+* support Fx Core 2.0 ([791bbce](https://github.com/triflarejs/fx/commit/791bbce5ba4681da3cf26e4d04d3bf2c0bcd62af6fc19e466de66dd0490cece4))
+
 # [3.2.0-beta.1](https://github.com/triflarejs/fx/compare/v3.1.1...v3.2.0-beta.1) (2026-12-31)
 
 ### Features
