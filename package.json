@@ -58,7 +58,7 @@
     "docs:check": "powerdocs check"
   },
   "dependencies": {
-    "@triflarejs/fx-core": "^1.2.0",
+    "@triflarejs/fx-core": "^2.0.0",
     "@triflarejs/libconsole": "1.1.0",
     "@triflarejs/libproduct": "1.0.0",
     "js-yaml": "^5.6.1",
