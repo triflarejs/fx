@@ -91,6 +91,8 @@ fx dev [input]
 | `--strict-port`         | off         | Fail if the port is busy instead of trying another.    |
 | `--open`                | on          | Open the editor in a browser.                          |
 | `--no-open`             | off         | Don't open a browser; print the link.                  |
+| `--no-cache`            | off         | Ignore the build cache; disable the in-memory cache.   |
+| `--timings`             | off         | Show compile stage timings.                            |
 
 See [Previewing in the editor](/tools/previewing).
 
@@ -106,6 +108,8 @@ fx build [input]
 | ----------------------- | ------------------ | --------------------------------------------------------------- |
 | `-c`, `--config <path>` | auto               | Config file.                                                    |
 | `-o`, `--out <path>`    | `build/<slug>.pmp` | Output file. A `.tfx` input defaults to `<file>.pmp` beside it. |
+| `--no-cache`            | off                | Ignore `.fx-cache/` and do not write cache entries.             |
+| `--timings`             | off                | Show compile stage timings and include them in `--json`.        |
 
 See [Building and packaging](/tools/building-and-packaging).
 
@@ -171,7 +175,7 @@ fx test [files...]
 | `-c`, `--config <path>`       | auto    | Config file.                                              |
 | `-t`, `--filter <text>`       | none    | Run tests whose name or file contains the text.           |
 | `--timeout <ms>`              | `1000`  | Per-test timeout in milliseconds.                         |
-| `--seed <number>`             | `12345` | Seed for random numbers.                                  |
+| `--seed <number>`             | `12345` | Seed for random numbers and generators.                   |
 | `--ticks-per-second <number>` | `30`    | Frames per second of simulated time.                      |
 | `--slow`                      | off     | Run asynchronously for async extensions.                  |
 | `--allow-project-extensions`  | off     | Trust this project's unsandboxed extensions for this run. |
@@ -223,6 +227,8 @@ fx package [input]
 | `-c`, `--config <path>` | auto    | Config file when building from source. |
 | `-o`, `--out <path>`    | varies  | Output path.                           |
 | `--target <target>`     | `zip`   | `zip`, `html`, or `none`.              |
+| `--no-cache`            | off     | Ignore the build cache.                |
+| `--timings`             | off     | Show compile stage timings.            |
 
 - `zip`: `build/<name>.zip` with `<name>.pmp` and a README.
 - `html`: `build/<name>.html` with a download link.
@@ -296,6 +302,8 @@ Actions: `list` (default), `add`, `build`, `remove`.
 | `--name <name>`      | `add`      | Override the sprite name.          |
 | `-o`, `--out <path>` | `build`    | Output `.pms` archive path.        |
 | `--force`            | `add`      | Overwrite an existing source file. |
+| `--no-cache`         | `build`    | Ignore the build cache.            |
+| `--timings`          | `build`    | Show compile stage timings.        |
 
 See [Working with sprite archives](/extensions/sprites).
 

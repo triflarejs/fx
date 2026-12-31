@@ -4,8 +4,8 @@ import path from 'node:path';
 import { defineCommand } from '@triflarejs/libconsole';
 
 import { serverFlags } from '../flags.ts';
-import { loadFxCore, loadProject, projectOptions } from '../project.ts';
-import { productDefaults, slugify } from '../product.ts';
+import { loadFxCore, loadProject, projectCompileOptions } from '../project.ts';
+import { formatDuration, productDefaults, slugify } from '../product.ts';
 import { startProjectServer } from '../serve.ts';
 import { openBrowser, waitForShutdown } from './open.ts';
 import { reportError } from './helpers.ts';
@@ -19,12 +19,22 @@ export const devCommand = defineCommand({
   flags: serverFlags(productDefaults()),
   examples: ['fx dev', 'fx dev --port 4000', 'fx dev --no-open'],
   async run(ctx) {
-    const { buildProject } = await loadFxCore();
+    const { buildProject, MemoryCompileCache } = await loadFxCore();
     const project = await loadProject(ctx.cwd, ctx.args.input, ctx.flags.config);
     const host = ctx.flags.lan ? '0.0.0.0' : (ctx.flags.host ?? '127.0.0.1');
+    const memoryCache = ctx.flags['no-cache'] ? undefined : new MemoryCompileCache();
+    const reportTimings = (result: any) => {
+      if (!ctx.flags.timings || !result.timings) return;
+      const stages = Object.entries(result.timings.stages)
+        .map(([stage, ms]) => `${stage} ${formatDuration(Number(ms))}`)
+        .join(', ');
+      ctx.log.info(`Compile timings: ${stages}; total ${formatDuration(result.timings.totalMs)}`);
+    };
 
     const build = async () => {
-      const result = await buildProject(project.files, projectOptions(project));
+      const options = await projectCompileOptions(project, ctx.flags, memoryCache);
+      const result = await buildProject(project.files, options);
+      reportTimings(result);
       return { archive: result.archive, name: result.config.name };
     };
     let built;
@@ -81,7 +91,9 @@ export const devCommand = defineCommand({
       building = true;
       try {
         const fresh = await loadProject(ctx.cwd, ctx.args.input, ctx.flags.config);
-        const result = await buildProject(fresh.files, projectOptions(fresh));
+        const options = await projectCompileOptions(fresh, ctx.flags, memoryCache);
+        const result = await buildProject(fresh.files, options);
+        reportTimings(result);
         server.update(result.archive);
         ctx.log.ok(`Rebuilt ${filename}.`, { meta: { event: 'rebuild', filename, port: server.port } });
       } catch (error) {

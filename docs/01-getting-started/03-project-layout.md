@@ -39,8 +39,9 @@ my-game/
 | `test/`       | Test files that match the test pattern.                                      |
 | `run/`        | Run entry files that match the run pattern.                                  |
 | `build/`      | Output from `fx build` and `fx package`. You usually don't commit it.        |
+| `.fx-cache/`  | Build cache created by `fx build`. You usually don't commit it.              |
 
-Fx ignores these folders when it looks for source files: `node_modules`, `build`, `dist`, `coverage`, `.cache`, and any hidden folder or file.
+Fx ignores these folders when it looks for source files: `node_modules`, `build`, `dist`, `coverage`, `.cache`, `.fx-cache`, and any hidden folder or file.
 
 ## How Fx finds your project
 
@@ -179,6 +180,6 @@ A library can also be a folder; then `include "shared"` includes every source fi
 
 ## What to commit
 
-Commit your `fx.yaml`, `.tfx` files, assets, `test/` and `run/` files, vendored extensions, and `fx.lock`. Ignore `build/` and other generated output.
+Commit your `fx.yaml`, `.tfx` files, assets, `test/` and `run/` files, vendored extensions, and `fx.lock`. Ignore `build/`, `.fx-cache/`, and other generated output.
 
 Next, learn [how to write Fx code](/language/language-basics).

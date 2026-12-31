@@ -25,6 +25,11 @@ export const outFlag = {
   description: 'Save to a specific location',
 } as const;
 
+export const compileFlags = {
+  'no-cache': { type: 'boolean', description: 'Ignore the build cache' },
+  timings: { type: 'boolean', description: 'Show compile stage timings' },
+} as const;
+
 export function serverFlags(defaults: ProductDefaults) {
   return {
     config: configFlag(),
@@ -38,5 +43,6 @@ export function serverFlags(defaults: ProductDefaults) {
       negatable: true,
       description: 'Open the editor in your browser',
     },
+    ...compileFlags,
   } as const;
 }

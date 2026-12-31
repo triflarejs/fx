@@ -37,6 +37,20 @@ if score > 10 {
 
 Using parentheses is a common habit and makes long conditions easier to scan.
 
+## Match a value against cases
+
+Use `match` to compare one value against groups of constant labels. Only the first matching case runs, and there is no fallthrough. Labels can be numbers, strings, or booleans. `else` is optional.
+
+```tfx
+match state {
+    case "ok", 200 { run.print("ok"); }
+    case "missing" { run.print("missing"); }
+    else { run.print("other"); }
+}
+```
+
+The value is compared once. A case can list several labels separated by commas.
+
 ## Repeat a number of times
 
 ```tfx
@@ -147,6 +161,25 @@ These statements end the current stack, so nothing can come after them in the sa
 - `control.deleteThisClone()`
 
 `control.stop("other scripts in sprite")` and `control.stop("other scripts in stage")` do not end the current script, so you can keep writing after them. If you put a statement after a statement that ends the script, the compiler reports an error and the linter warns (`FX101`).
+
+## Cleanup with defer
+
+`defer { ... }` registers cleanup directly inside a script or function body. Cleanups run in reverse source order (last in, first out) when the body ends normally or returns. A return value is evaluated before the cleanup runs.
+
+```tfx
+function loadLevel(name) {
+    defer {
+        run.print("Level closed");
+    }
+    run.print(name);
+}
+```
+
+Rules for `defer`:
+
+- Nested `defer` declarations are errors.
+- Cleanup bodies cannot contain `return`, another `defer`, or actions that stop the script (`control.stop`, `control.deleteThisClone`).
+- Cleanup does not run when a script is stopped from outside, including `control.stop()`, the stop button, a green flag restart, clone deletion, or a runtime error. Scratch removes the thread in those cases.
 
 ## Example: countdown
 

@@ -3,9 +3,9 @@ import path from 'node:path';
 
 import { CliError, defineCommand } from '@triflarejs/libconsole';
 
-import { configFlag, outFlag } from '../flags.ts';
+import { compileFlags, configFlag, outFlag } from '../flags.ts';
 import { logLayoutWidth } from '../layout.ts';
-import { commitProject, loadFxCore, loadProject } from '../project.ts';
+import { commitProject, loadFxCore, loadProject, projectCompileOptions } from '../project.ts';
 import { productDefaults, slugify } from '../product.ts';
 import type { LoadedProject } from '../project.ts';
 import { reportError, usageError } from './helpers.ts';
@@ -43,6 +43,7 @@ export const spriteCommand = defineCommand({
     name: { type: 'string', description: 'Override the sprite name' },
     out: outFlag,
     force: { type: 'boolean', description: 'Overwrite an existing file' },
+    ...compileFlags,
   },
   examples: ['fx sprite list', 'fx sprite add robot.sprite3', 'fx sprite build Cat -o cat.pms', 'fx sprite remove Cat'],
   async run(ctx) {
@@ -128,7 +129,7 @@ export const spriteCommand = defineCommand({
       if (name === undefined) usageError('fx sprite build needs a sprite name.', { code: 'E_SPRITE_NAME' });
       let result;
       try {
-        result = await buildProject(project.files, {});
+        result = await buildProject(project.files, await projectCompileOptions(project, ctx.flags));
       } catch (error) {
         reportError(ctx, 'E_SPRITE_BUILD', error);
         return 1;

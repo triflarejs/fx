@@ -8,6 +8,7 @@ import type { FileSet, ProjectFileSet, ProjectOperationOptions } from '@triflare
 import { PRODUCT } from '../generated/product.ts';
 
 let fxCorePromise: Promise<typeof FxCore> | null = null;
+let fxRuntimeNodePromise: Promise<typeof import('@triflarejs/fx-core/runtime/node')> | null = null;
 
 /** Load Fx Core on first use and set the CLI product metadata. */
 export function loadFxCore(): Promise<typeof FxCore> {
@@ -16,6 +17,12 @@ export function loadFxCore(): Promise<typeof FxCore> {
     return core;
   });
   return fxCorePromise;
+}
+
+/** Load Node-only Fx Core helpers such as the file compile cache. */
+export function loadFxRuntimeNode(): Promise<typeof import('@triflarejs/fx-core/runtime/node')> {
+  fxRuntimeNodePromise ??= import('@triflarejs/fx-core/runtime/node');
+  return fxRuntimeNodePromise;
 }
 
 const IGNORED_DIRECTORIES = new Set([
@@ -197,6 +204,32 @@ export function projectOptions(project: LoadedProject): ProjectOperationOptions 
 
 export function projectFileSet(project: LoadedProject): FileSet {
   return project.files;
+}
+
+export interface CompileFlagOptions {
+  'no-cache'?: boolean;
+  timings?: boolean;
+}
+
+/** Build options with the project cache, timings, or a custom cache store. */
+export async function projectCompileOptions(
+  project: LoadedProject,
+  flags: CompileFlagOptions = {},
+  cacheStore?: ProjectOperationOptions['cache'],
+): Promise<ProjectOperationOptions> {
+  const options = projectOptions(project);
+  if (flags.timings) options.timings = true;
+  if (flags['no-cache']) {
+    options.noCache = true;
+    return options;
+  }
+  if (cacheStore !== undefined) {
+    options.cache = cacheStore;
+    return options;
+  }
+  const { createFileCompileCache } = await loadFxRuntimeNode();
+  options.cache = createFileCompileCache(project.root);
+  return options;
 }
 
 /** Write changed files and remove deleted files from the project root. */

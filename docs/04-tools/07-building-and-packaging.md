@@ -24,10 +24,20 @@ The build summary shows the sources it read, the number of targets (sprites and 
 | `input`                 | Source file or project directory. Defaults to the current project. |
 | `-c`, `--config <path>` | Use a specific config file.                                        |
 | `-o`, `--out <path>`    | Write the archive to this path instead of the default.             |
+| `--no-cache`            | Ignore the build cache and do not write cache entries.             |
+| `--timings`             | Show compile stage timings.                                        |
 
 ```bash
 fx build -o build/release.pmp
+fx build --no-cache
+fx build --timings
 ```
+
+### Build cache and timings
+
+Fx keeps a per-file and per-target build cache under `.fx-cache/` in the project root. Repeat builds skip unchanged files and targets, and only recompile targets whose dependencies changed. Ignore or delete `.fx-cache/` at any time; the next build recreates it.
+
+Use `--no-cache` for one clean build without reading or writing the cache. Use `--timings` to print per-stage durations and include the `timings` data in `--json` summaries. `fx dev` keeps its cache in memory while the preview server runs.
 
 ### Building one file vs the whole project
 
@@ -81,6 +91,8 @@ fx package --target none
 | `-c`, `--config <path>` | Use a specific config file when building from source.       |
 | `-o`, `--out <path>`    | Write the package to this path instead of the default.      |
 | `--target <target>`     | Packaging target: `zip` (default), `html`, or `none`.       |
+| `--no-cache`            | Ignore the build cache when building from source.           |
+| `--timings`             | Show compile stage timings when building from source.       |
 
 The package name comes from the project slug, or from the archive name when you pass an existing `.pmp`:
 
@@ -105,6 +117,6 @@ fx build
 fx package --target zip
 ```
 
-Keep `build/` out of version control; commit your source, config, assets, tests, and `fx.lock` instead.
+Keep `build/` and `.fx-cache/` out of version control; commit your source, config, assets, tests, and `fx.lock` instead.
 
 Next, bring existing projects into Fx with [Decompiling](/tools/decompiling).

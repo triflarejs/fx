@@ -26,14 +26,15 @@ motion.xPosition()
 
 ## Operators
 
-| Operator                | What it does                        |
-| ----------------------- | ----------------------------------- |
-| `+`, `-`, `*`, `/`, `%` | Arithmetic and remainder            |
-| `==`, `!=`              | Equal, not equal                    |
-| `<`, `<=`, `>`, `>=`    | Comparisons                         |
-| `and`, `&&`             | Both conditions must be true        |
-| `or`, `\|\|`            | At least one condition must be true |
-| `not`, `!`              | Reverses a condition                |
+| Operator                | What it does                                |
+| ----------------------- | ------------------------------------------- |
+| `+`, `-`, `*`, `/`, `%` | Arithmetic and remainder                    |
+| `==`, `!=`              | Equal, not equal                            |
+| `<`, `<=`, `>`, `>=`    | Comparisons                                 |
+| `and`, `&&`             | Both conditions must be true                |
+| `or`, `\|\|`            | At least one condition must be true         |
+| `not`, `!`              | Reverses a condition                        |
+| `??`                    | Use the right side when the left is missing |
 
 Operator precedence, from first to last:
 
@@ -44,9 +45,25 @@ Operator precedence, from first to last:
 5. Comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`
 6. `not`, `!`
 7. `and`, `&&`
-8. `or`, `||`
+8. `??`
+9. `or`, `||`
 
 Use parentheses when the order might surprise a reader.
+
+## Default values with ??
+
+`left ?? right` returns `left` unless it is missing. A value is missing when it is `null`, `undefined`, or the empty string `""`. It keeps `0`, `false`, and `"0"`.
+
+```tfx
+label = title ?? "Untitled";
+```
+
+`left` is evaluated once, and `right` is evaluated eagerly. `??` binds tighter than `or` and looser than `and`; comparisons bind tighter than `??`.
+
+```tfx
+let name = input ?? "Player";
+let count = savedCount ?? 0;
+```
 
 > **Important:** `+` adds numbers. To join text, use `operators.join`:
 
