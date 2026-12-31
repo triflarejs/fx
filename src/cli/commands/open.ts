@@ -4,8 +4,8 @@ import path from 'node:path';
 import { defineCommand } from '@triflarejs/libconsole';
 
 import { serverFlags } from '../flags.ts';
-import { loadFxCore, loadProject, projectOptions } from '../project.ts';
-import { productDefaults, slugify } from '../product.ts';
+import { loadFxCore, loadProject, projectCompileOptions } from '../project.ts';
+import { formatDuration, productDefaults, slugify } from '../product.ts';
 import { startProjectServer } from '../serve.ts';
 import { reportError, usageError } from './helpers.ts';
 
@@ -50,10 +50,16 @@ export const openCommand = defineCommand({
     let result;
     try {
       const { buildProject } = await loadFxCore();
-      result = await buildProject(project.files, projectOptions(project));
+      result = await buildProject(project.files, await projectCompileOptions(project, ctx.flags));
     } catch (error) {
       reportError(ctx, 'E_BUILD', error);
       return 1;
+    }
+    if (ctx.flags.timings && result.timings) {
+      const stages = Object.entries(result.timings.stages)
+        .map(([stage, ms]) => `${stage} ${formatDuration(Number(ms))}`)
+        .join(', ');
+      ctx.log.info(`Compile timings: ${stages}; total ${formatDuration(result.timings.totalMs)}`);
     }
     const host = ctx.flags.lan ? '0.0.0.0' : (ctx.flags.host ?? '127.0.0.1');
     const filename = `${slugify(result.config.name || path.basename(project.root))}.pmp`;

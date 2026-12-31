@@ -75,7 +75,13 @@ export const testCommand = defineCommand({
         code: String(diagnostic.code ?? 'E_TEST'),
         message: String(diagnostic.message ?? diagnostic),
       };
-      if (diagnostic.file) input.location = { file: diagnostic.file, line: 1, column: 1 };
+      if (diagnostic.file) {
+        input.location = {
+          file: diagnostic.file,
+          line: diagnostic.line ?? 1,
+          column: diagnostic.column ?? 1,
+        };
+      }
       ctx.diagnostic(input);
     }
     for (const file of result.files ?? []) {
@@ -86,6 +92,16 @@ export const testCommand = defineCommand({
         else if (item.status === 'failed' || item.status === 'error') {
           const message = item.error?.message ? `: ${item.error.message}` : '';
           ctx.log.error(`${label}${message}`);
+          if (Array.isArray(item.generated) && item.generated.length > 0) {
+            const values = item.generated
+              .map((value: unknown) => (typeof value === 'string' ? JSON.stringify(value) : String(value)))
+              .join(', ');
+            ctx.log.info(`    Generated: ${values}`);
+          }
+          if (item.seed !== undefined) {
+            const replay = `fx test ${String(file.file)} --filter ${JSON.stringify(String(item.name))} --seed ${item.seed}`;
+            ctx.log.info(`    Replay with: ${replay}`);
+          }
         } else {
           ctx.log.info(`${label} ${item.status}`);
         }
@@ -109,7 +125,19 @@ export const testCommand = defineCommand({
         name: item.name,
         status: item.status,
         durationMs: item.durationMs,
+        ...(item.ticks === undefined ? {} : { ticks: item.ticks }),
+        ...(item.seed === undefined ? {} : { seed: item.seed }),
+        ...(item.generatorVersion === undefined ? {} : { generatorVersion: item.generatorVersion }),
+        ...(item.generated === undefined ? {} : { generated: item.generated }),
+        ...(item.generatedCount === undefined ? {} : { generatedCount: item.generatedCount }),
         ...(item.error === undefined ? {} : { error: item.error }),
+        ...(item.status === 'failed' || item.status === 'error'
+          ? item.seed === undefined
+            ? {}
+            : {
+                replay: `fx test ${String(file.file)} --filter ${JSON.stringify(String(item.name))} --seed ${item.seed}`,
+              }
+          : {}),
       })),
     }));
 
@@ -127,6 +155,8 @@ export const testCommand = defineCommand({
         diagnostics: result.diagnostics ?? [],
         startedAt,
         durationMs,
+        ...(result.seed === undefined ? {} : { seed: result.seed }),
+        ...(result.generatorVersion === undefined ? {} : { generatorVersion: result.generatorVersion }),
       },
     });
     return exitCode(result.exitCode);
